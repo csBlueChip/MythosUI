@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- lockdown: no network, no external code; only this page's own script, styles and bundled fonts -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MythosUI</title>
+<style>
+	/* bundled. Cascadia Mono: box, blocks, braille, legacy computing at exactly the ASCII width.
+	 * DejaVu Sans Mono behind it for the arrows Cascadia lacks. */
+	@font-face { font-family: "Cascadia Mono"; src: url("fonts/CascadiaMono-Regular.woff2") format("woff2"); }
+	@font-face { font-family: "DejaVu Sans Mono"; src: url("fonts/DejaVuSansMono.ttf") format("truetype"); }
+	html, body { margin: 0; background: #111; color: #ddd; overflow-x: hidden; }	/* never wider than the screen */
+	body { font: 14px/1.35 "Cascadia Mono", "DejaVu Sans Mono", monospace; font-variant-ligatures: none; font-kerning: none; }
+	/* #out is at least one window tall (fitBar); the text (#log) sits at its
+	 * bottom, so the first line appears just above the input bar */
+	#out { margin: 0; padding: 8px; display: flex; flex-direction: column; justify-content: flex-end; }
+	#log { white-space: pre-wrap; word-break: break-all; }
+	#out .cmd { color: #8cf; }			/* command echo (history) */
+	#out .sys { color: #f96; }
+	#out .ok  { color: #6c6; }	/* status line: last line of a message */
+	#out .err { color: #ff6b8b; }
+	#out .el  { display: block; }	/* ANSI line with ESC[K: the paper fills the line */
+	#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 4px; padding: 3px;
+	       border-top: 1px solid #333; background: #1a1a1a; }
+	#in { flex: 1; min-width: 0; padding: 3px 6px; font: inherit; color: #eee; background: #000;
+	      border: 1px solid #444; border-radius: 4px; }
+	#send { padding: 3px 10px; font: inherit; color: #000; background: #DC6E14; border: 0; border-radius: 4px; }
+	#send:disabled { background: #555; }
+	#hbtn, #sbtn { padding: 3px 10px; font: inherit; color: #ddd; background: #333; border: 1px solid #444; border-radius: 4px; }
+	#hlist { position: fixed; left: 6px; right: 6px; max-height: 40vh; box-sizing: border-box; overflow-y: auto; display: none;
+	         background: #1a1a1a; border: 1px solid #444; border-radius: 4px;
+	         overscroll-behavior: contain; touch-action: pan-y; }	/* swipes stay in the list */
+	#hlist div { color: #8cf; padding: 3px 8px; border-bottom: 1px solid #2a2a2a; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+	#hlist div:active { background: #333; }
+	#hlist .none { color: #777; }
+	/* LCD mirror: top right, resized from the bottom-left corner; frame in the
+	 * board's LED colour (<<LED r,g,b>>, 70 % LED + 30 % #999; off = black) */
+	#mir { position: fixed; top: 8px; right: 8px; z-index: 5; background: #1a1a1a; overflow: hidden; display: none;
+	       border: 6px solid var(--led, #444); border-radius: 12px; box-shadow: 0 2px 8px #000; user-select: none; }
+	#mir.on { display: block; }
+	#mir.rolled { border-width: 2px; border-radius: 4px; }
+	#mbar { display: flex; align-items: center; gap: 4px; padding: 2px 4px; color: #aaa; font-size: 12px; }
+	#mbar span { flex: 1; }
+	#mbar button { padding: 0 6px; font: inherit; color: #ddd; background: #333; border: 1px solid #444; border-radius: 3px; }
+	#mcv { display: block; background: #000; }
+	#mgrip { position: absolute; left: 0; bottom: 0; width: 36px; height: 36px; cursor: nesw-resize; touch-action: none; }
+	#mir.rolled #mcv, #mir.rolled #mgrip { display: none; }
+	/* overlays: connection, settings, F1 key list */
+	.ovl { position: fixed; inset: 0; display: none; z-index: 10; align-items: center; justify-content: center;
+	       background: rgba(0, 0, 0, 0.6); }
+	.ovl.on { display: flex; }
+	#set { z-index: 11; }
+	#keys { z-index: 12; }
+	.box { width: min(92vw, 420px); max-height: 85vh; overflow-y: auto; box-sizing: border-box; padding: 12px 16px;
+	       background: #1a1a1a; border: 1px solid #444; border-radius: 6px; }
+	.box h3 { margin: 0 0 10px; color: #DC6E14; font-size: 1.1em; }
+	.box button, .box select, .box input { font: inherit; color: #ddd; background: #333; border: 1px solid #444;
+	       border-radius: 4px; padding: 6px 10px; }
+	.box button.pri { color: #000; background: #DC6E14; border: 0; }
+	.box button:disabled, .box button.pri:disabled { color: #666; background: #2a2a2a; border: 1px solid #3a3a3a; }
+	.row { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; margin: 8px 0; }
+	.row label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.row select { flex: none; max-width: 60%; }
+	#csize { width: 4em; text-align: center; }
+	/* on/off switch: checkbox over a track; orange when on */
+	.sw { position: relative; flex: none; width: 44px; height: 24px; }
+	.sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; }
+	.sw i { position: absolute; inset: 0; border-radius: 12px; background: #555; transition: background .2s; }
+	.sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+	               background: #eee; transition: transform .2s; }
+	.sw input:checked + i { background: #DC6E14; }
+	.sw input:checked + i::after { transform: translateX(20px); }
+	.sw input:disabled + i { opacity: 0.35; }
+	.sw input:disabled { cursor: default; }
+	/* Connect screen */
+	.cbox { display: flex; flex-direction: column; gap: 8px; }
+	.ctop { display: flex; align-items: center; }
+	.ctop h3 { flex: 1; margin: 0; }
+	.box button.ib { width: 28px; height: 28px; padding: 0; border-radius: 50%; font-weight: bold; color: #DC6E14; }
+	.tabs { display: flex; gap: 8px; }
+	.box button.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px;
+	                  border-radius: 14px; }
+	.tab svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+	.box button.tab.on { color: #000; background: #DC6E14; border-color: #DC6E14; }
+	.mbox { border: 1px solid #444; border-radius: 6px; padding: 8px; min-height: 11em; max-height: 46vh; overflow-y: auto;
+	        box-sizing: border-box; }
+	.srow { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+	.fill { flex: 1; }
+	.k { color: #888; }
+	.devs { user-select: none; -webkit-user-select: none; }
+	.devs div { padding: 7px 4px; border-bottom: 1px solid #2a2a2a; }
+	.devs div:active { background: #333; }
+	.devs div.uart { color: #6c6; }
+	.devs div.grey { color: #777; }
+	.devs div.sel { background: #3a2610; outline: 1px solid #DC6E14; outline-offset: -1px; }
+	.devs small { display: block; color: #888; }
+	.wg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: center; }
+	.wg .v { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+	.ipp #thost { flex: 1; min-width: 0; }
+	.ipp #tport { width: 4em; flex: none; }
+	.box .ipp button { padding: 6px 8px; }
+	.brow { margin: 0; }
+	#credtxt { margin: 0; font: inherit; white-space: pre-wrap; }
+
+	.seg { display: inline-flex; flex: none; }
+	.box .seg button { border-radius: 0; }
+	.box .seg button:first-child { border-radius: 4px 0 0 4px; }
+	.box .seg button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+	.box .seg button.on { color: #000; background: #DC6E14; border-color: #DC6E14; }
+	#cstat { color: #f96; min-height: 1.35em; }
+	#set, #fgt, #cred { z-index: 11; }
+	#cpd, #dsc { z-index: 12; }
+	#dscmsg { margin-bottom: 4px; overflow-wrap: anywhere; }
+	.box button.red { color: #fff; background: #E0242F; border-color: #E0242F; }
+	.box button.green { color: #fff; background: #2E9E4F; border-color: #2E9E4F; }
+	.box button.red:disabled, .box button.green:disabled { color: #666; background: #2a2a2a; border-color: #3a3a3a; }
+	/* settings: compact controls next to the labels */
+	#set .row label ~ select, #set .row label ~ button, #set .row label ~ input {
+		height: 28px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; line-height: 26px; }
+	#set .row label ~ button { min-width: 28px; }
+	#set #sminus, #set #splus { line-height: 16px; padding-bottom: 10px; }	/* glyphs ~5 px higher */
+	.row.dlg { gap: 24px; }						/* Cancel / OK, No / Yes */
+	#cpdmsg { white-space: pre-line; margin-bottom: 4px; }
+	#keys td { padding: 2px 12px 2px 0; vertical-align: top; }
+	#keys td.k { color: #DC6E14; white-space: nowrap; }
+	.hide { display: none !important; }
+</style>
+</head>
+<body>
+<div id="out"><div id="log"></div></div>
+<div id="hlist"></div>
+<div id="mir"><div id="mbar"><span id="mrot">MIRROR</span>
+	<button id="mroll" title="roll up / down">^</button></div>
+	<canvas id="mcv"></canvas><div id="mgrip" title="resize"></div></div>
+
+<div id="conn" class="ovl"><div class="box cbox">
+	<div class="ctop"><h3>Connect</h3><button id="cinfo" class="ib" title="credits">i</button></div>
+	<div class="tabs">
+		<button id="t-usb" class="tab"><svg viewBox="0 0 24 24"><path d="M12 22.5V3.5M10.3 5.5 12 2l1.7 3.5M6.5 10.5V5M4.8 7 6.5 3.5 8.2 7M17.5 10.5V5M15.8 7l1.7-3.5L19.2 7M6.5 10.5c0 2.6 11 2.6 11 0M10.2 19h3.6"/></svg><span>USB</span></button>
+		<button id="t-ble" class="tab"><svg viewBox="0 0 24 24"><path d="M6.5 3.5v17M3 8.5l7 6M10 8.5l-7 6M15 3.5v17M15 3.5l5 4-5 4.5 5 4-5 4.5"/></svg><span>BLE</span></button>
+		<button id="t-wifi" class="tab"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.4a9.3 9.3 0 0 1 12.4 0M9.1 15.8a4.6 4.6 0 0 1 5.8 0"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg><span>WiFi</span></button>
+	</div>
+	<div id="m-usb" class="mbox">
+		<div class="srow"><span class="k">Status:</span> <span id="usbst"></span></div>
+	</div>
+	<div id="m-ble" class="mbox">
+		<div class="srow"><span class="k">Status:</span> <span id="blest"></span><span class="fill"></span><button id="bleen" class="hide">Enable</button></div>
+		<div id="blebody">
+			<div id="bprev" class="devs"></div>
+			<div class="srow"><button id="cscan">Scan</button></div>
+			<div id="devs" class="devs"></div>
+		</div>
+	</div>
+	<div id="m-wifi" class="mbox">
+		<div class="wg">
+			<span class="k">Status</span><span class="v"><span id="wst"></span><span class="fill"></span><button id="wen" class="hide">Enable</button></span>
+			<span class="k won">SSID</span><span class="v won"><span id="wssid"></span><button id="wssiden" class="hide">Enable</button></span>
+			<span class="k won">Gateway</span><span class="v won" id="wgw"></span>
+			<span class="k won">IP:Port</span><span class="v won ipp">
+				<input id="thost" type="text" placeholder="IP" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+				<button id="trec" title="recent">&#9662;</button><span>:</span>
+				<input id="tport" type="number" min="1" max="65535" value="23"></span>
+			<span class="k won">Protocol</span><span class="v won"><span class="seg"><button id="traw">Raw</button><button id="ttel">Telnet</button></span></span>
+		</div>
+		<div id="rlist" class="devs hide"></div>
+	</div>
+	<div id="cstat"></div>
+	<div class="row brow"><button id="cset" class="pri">Settings</button><span class="fill"></span><button id="cgo" class="green">Connect</button></div>
+</div></div>
+
+<div id="fgt" class="ovl"><div class="box">
+	<div id="fgtmsg"></div>
+	<div class="row brow dlg"><span class="fill"></span><button id="fgtno" class="pri">No</button><button id="fgtyes" class="pri">Yes</button></div>
+</div></div>
+
+<div id="dsc" class="ovl"><div class="box">
+	<div id="dscmsg"></div>
+	<div class="row brow dlg"><span class="fill"></span><button id="dscno" class="pri">Cancel</button><button id="dscyes" class="pri">OK</button></div>
+</div></div>
+
+<div id="cpd" class="ovl"><div class="box">
+	<div id="cpdmsg"></div>
+	<div class="row brow dlg"><span class="fill"></span><button id="cpdno" class="pri">Cancel</button><button id="cpdyes" class="pri">OK</button></div>
+</div></div>
+
+<div id="cred" class="ovl"><div class="box"><pre id="credtxt"></pre></div></div>
+
+<div id="set" class="ovl"><div class="box">
+	<h3 id="stitle">Settings</h3>
+	<div class="row"><label for="sfont">Font</label>
+		<select id="sfont">
+			<option value="cascadia">Cascadia Mono</option>
+			<option value="dejavu">DejaVu Sans Mono</option>
+			<option value="monospace">System monospace</option>
+			<option value="sans-serif">Sans-serif</option>
+			<option value="serif">Serif</option>
+		</select></div>
+	<div class="row"><label>Font Size</label>
+		<button id="sminus">-</button><input id="csize" type="number" min="8" max="32"><button id="splus">+</button></div>
+	<div class="row"><label for="slh">Line Spacing</label>
+		<select id="slh">
+			<option value="1">1.0 (art)</option>
+			<option value="1.1">1.1</option>
+			<option value="1.2">1.2</option>
+			<option value="1.35">1.35 (text)</option>
+			<option value="1.5">1.5</option>
+		</select></div>
+	<div class="row"><label for="smu">LCD Mirror USB</label>
+		<span class="sw"><input id="smu" type="checkbox"><i></i></span></div>
+	<div class="row"><label for="smb">LCD Mirror BLE</label>
+		<span class="sw"><input id="smb" type="checkbox"><i></i></span></div>
+	<div class="row"><label for="smt">LCD Mirror telnet</label>
+		<span class="sw"><input id="smt" type="checkbox"><i></i></span></div>
+	<div class="row"><label for="stka">Telnet KeepAlive</label>
+		<span class="sw"><input id="stka" type="checkbox"><i></i></span></div>
+	<div class="row"><label for="skso">Keep Screen On</label>
+		<span class="sw"><input id="skso" type="checkbox"><i></i></span></div>
+	<div class="row"><label for="scr">Received Line-end</label>
+		<select id="scr">
+			<option value="lf">LF</option>
+			<option value="cr">CR</option>
+			<option value="crlf">CR LF</option>
+		</select></div>
+	<div class="row"><label for="seol">Send Line-end</label>
+		<select id="seol">
+			<option value="lf">LF</option>
+			<option value="cr">CR</option>
+			<option value="crlf">CR LF</option>
+		</select></div>
+	<div class="row brow" style="margin-bottom: 8px"><button id="sperm" class="red">Clear Permissions</button></div>
+	<div class="row brow">
+		<button id="sdisc" class="red" disabled>Disconnect</button>
+		<span class="fill"></span>
+		<button id="sclose" class="pri">OK</button>
+	</div>
+</div></div>
+
+<div id="keys" class="ovl"><div class="box"><b>Keys</b> <span style="color:#888">(F1 or Esc closes)</span><table>
+	<tr><td class="k">Enter</td><td>send the line</td></tr>
+	<tr><td class="k">Up / Down</td><td>previous / next line from the history</td></tr>
+	<tr><td class="k">^ button</td><td>history list (tap a line to use it)</td></tr>
+	<tr><td class="k">LCD (top right)</td><td>screen mirror: v / ^ rolls it down / up (rolled up: nothing
+		is sent), the bottom-left corner resizes it</td></tr>
+	<tr><td class="k">&#9881; button</td><td>settings, disconnect</td></tr>
+	<tr><td class="k">F1</td><td>this list</td></tr>
+	<tr><td class="k">Esc</td><td>close this list</td></tr>
+</table></div></div>
+
+<div id="bar">
+	<button id="hbtn" title="history">^</button>
+	<input id="in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+	       maxlength="200" placeholder="not connected">
+	<button id="send" disabled>Send</button>
+	<button id="sbtn" title="settings">&#9881;</button>
+</div>
+<script>
+(function () {
+	var N = window.Native || null;		/* Kotlin bridge (MainActivity.Bridge) */
+	function $(id) { return document.getElementById(id); }
+	var out = $("out"), log = $("log"), inp = $("in"), btn = $("send"), hbtn = $("hbtn"), hlist = $("hlist"), bar = $("bar");
+	var KEY = "wdhist";
+	var histMax = 50;
+	var hist = loadHist();
+	var pos = hist.length;		/* hist.length = the line being typed */
+	var draft = "";
+
+	/* ---------- settings (localStorage) ---------- */
+	var CKEY = "wtcfg";
+	var cfg = { font: "cascadia", size: 14, lh: "1.35", cr: "lf", eol: "lf", mirUsb: "1", mirBle: "0", mirTcp: "1", tka: "0", kso: "0" };
+	try { var c0 = JSON.parse(localStorage.getItem(CKEY)); if (c0) for (var k in cfg) if (k in c0) cfg[k] = c0[k]; } catch (e) {}
+	var TKEY = "wttcp", tcpCfg = { host: "", port: 23, telnet: false };	/* Raw by default */
+	try { var t0 = JSON.parse(localStorage.getItem(TKEY)); if (t0) tcpCfg = { host: t0.host || "", port: t0.port || 23, telnet: t0.telnet === true }; } catch (e) {}
+	var FONTS = { "cascadia": '"Cascadia Mono", "DejaVu Sans Mono", monospace',
+	              "dejavu": '"DejaVu Sans Mono", monospace', "monospace": "monospace",
+	              "sans-serif": "sans-serif", "serif": "serif" };
+	var EOL = { lf: "\n", cr: "\r", crlf: "\r\n" };
+	var RXEOL = { lf: 1, cr: 1, crlf: 1 };
+	function saveCfg() { try { localStorage.setItem(CKEY, JSON.stringify(cfg)); } catch (e) {} }
+	function applyCfg() {
+		cfg.size = Math.max(8, Math.min(32, parseInt(cfg.size, 10) || 14));
+		if (!FONTS[cfg.font]) cfg.font = "cascadia";		/* e.g. a removed font */
+		if (!RXEOL[cfg.cr]) cfg.cr = "lf";
+		document.body.style.fontFamily = FONTS[cfg.font];
+		document.body.style.lineHeight = cfg.lh;
+		document.body.style.fontSize = cfg.size + "px";
+		inp.style.fontSize = cfg.size + "px";
+		$("sfont").value = cfg.font; $("csize").value = cfg.size; $("slh").value = cfg.lh; $("smu").checked = cfg.mirUsb === "1"; $("smb").checked = cfg.mirBle === "1";
+		$("stka").checked = cfg.tka === "1";
+		$("skso").checked = cfg.kso === "1";
+		$("smt").checked = cfg.mirTcp === "1"; $("smt").disabled = tcpCfg.telnet;	/* Telnet mode: frames would break */ $("scr").value = cfg.cr; $("seol").value = cfg.eol;
+		fitBar();
+	}
+	function setCfg(k, v) { cfg[k] = v; applyCfg(); saveCfg(); }
+	$("sfont").onchange = function () { setCfg("font", this.value); };
+	$("csize").onchange = function () { setCfg("size", this.value); };
+	$("sminus").onclick = function () { setCfg("size", cfg.size - 1); };
+	$("splus").onclick = function () { setCfg("size", cfg.size + 1); };
+	$("slh").onchange = function () { setCfg("lh", this.value); };
+	function mirCfg(k, v) {
+		setCfg(k, v);
+		if (v === "1") { mst.rolled = false; mirSave(); }	/* switched on: rolled down */
+		mirShow();
+	}
+	$("smu").onchange = function () { mirCfg("mirUsb", this.checked ? "1" : "0"); };
+	$("smb").onchange = function () { mirCfg("mirBle", this.checked ? "1" : "0"); };
+	$("smt").onchange = function () { mirCfg("mirTcp", this.checked ? "1" : "0"); };
+	/* on: foreground service keeps telnet alive while locked; off: clean disconnect in the background */
+	/* screen stays on while a link is connected */
+	$("skso").onchange = function () { setCfg("kso", this.checked ? "1" : "0"); if (N) N.setKeepScreenOn(this.checked); };
+	$("stka").onchange = function () { setCfg("tka", this.checked ? "1" : "0"); if (N) N.setKeepAlive(this.checked, true); };
+	$("scr").onchange = function () { setCfg("cr", this.value); };
+	$("seol").onchange = function () { setCfg("eol", this.value); };
+
+	/* ---------- reply box ---------- */
+	function pageEnd() { return document.scrollingElement.scrollHeight; }
+	function add(text, cls) {
+		var atEnd = window.innerHeight + window.scrollY >= pageEnd() - 4;
+		var span = document.createElement("span");
+		if (cls) span.className = cls;
+		span.textContent = text;
+		log.appendChild(span);
+		if (atEnd) window.scrollTo(0, pageEnd());	/* follow new output only if already at the end */
+	}
+	/* ANSI colour: SGR 0 30-37 39 40-47 49 90-97 100-107 and ESC[K (built-in palette) */
+	var PAL = { 0: "#000", 1: "#c33", 2: "#3b3", 3: "#cb3", 4: "#36d", 5: "#c3c", 6: "#3bc", 7: "#ccc",
+	            90: "#777", 91: "#f66", 92: "#6f6", 93: "#ff6", 94: "#79f", 95: "#f6f", 96: "#6ff", 97: "#fff",
+	            id: "", pd: "" };
+	function ansiAdd(t) {
+		var atEnd = window.innerHeight + window.scrollY >= pageEnd() - 4;
+		var ink = "", paper = "", line = [], el = false, elPaper = "";
+		function span(s) {
+			if (!s) return;
+			var e = document.createElement("span");
+			e.textContent = s;
+			if (ink || PAL.id) e.style.color = ink || PAL.id;
+			if (paper || PAL.pd) e.style.background = paper || PAL.pd;
+			line.push(e);
+		}
+		function flush(nl) {
+			if (el) {				/* ESC[K: a full-width line in that paper */
+				var w = document.createElement("span");
+				w.className = "el";
+				if (elPaper) w.style.background = elPaper;
+				line.forEach(function (e) { w.appendChild(e); });
+				if (!line.length) w.textContent = "\u00a0";
+				log.appendChild(w);
+			} else {
+				line.forEach(function (e) { log.appendChild(e); });
+				if (nl) log.appendChild(document.createTextNode("\n"));
+			}
+			line = []; el = false; elPaper = "";
+		}
+		function text(s) {
+			var parts = s.split("\n");
+			parts.forEach(function (p, i) {
+				span(p);
+				if (i < parts.length - 1) flush(true);
+			});
+		}
+		var re = /\x1b\[([0-9;]*)([A-Za-z])/g, last = 0, m;
+		while ((m = re.exec(t)) !== null) {
+			text(t.substring(last, m.index));
+			last = re.lastIndex;
+			if (m[2] === "K") { el = true; elPaper = paper || PAL.pd; continue; }
+			if (m[2] !== "m") continue;
+			(m[1] === "" ? ["0"] : m[1].split(";")).forEach(function (v) {
+				var n = parseInt(v, 10);
+				if (n === 0) { ink = ""; paper = ""; }
+				else if (n >= 30 && n <= 37) ink = PAL[n - 30];
+				else if (n === 39) ink = "";
+				else if (n >= 40 && n <= 47) paper = PAL[n - 40];
+				else if (n === 49) paper = "";
+				else if (n >= 90 && n <= 97) ink = PAL[n];
+				else if (n >= 100 && n <= 107) paper = PAL[n - 10];
+			});
+		}
+		text(t.substring(last));
+		if (line.length || el) flush(false);
+		if (atEnd) window.scrollTo(0, pageEnd());
+	}
+	/* one message from the board: its last line green if it starts with OK,
+	 * red if with ERR (command status); earlier lines are never coloured */
+	function addMsg(t) {
+		if (t.indexOf("\x1b") >= 0) { ansiAdd(t); return; }
+		var body = t.replace(/\n$/, ""), i = body.lastIndexOf("\n");
+		var last = body.slice(i + 1), m = /^(OK|ERR)\b/.exec(last);
+		if (!m) { add(t); return; }
+		if (i >= 0) add(t.slice(0, i + 1));
+		add(t.slice(i + 1), m[1] === "OK" ? "ok" : "err");
+	}
+	/* Pad for the fixed bar, and keep the page 2 px taller than the window so it can always scroll */
+	function toEnd() { window.scrollTo(0, pageEnd()); }
+	function fitBar() {
+		document.body.style.paddingBottom = bar.offsetHeight + "px";
+		out.style.boxSizing = "border-box";
+		out.style.minHeight = (window.innerHeight - bar.offsetHeight + 2) + "px";
+	}
+	window.addEventListener("resize", function () {
+		fitBar();
+		if (document.activeElement === inp) toEnd();	/* the keyboard opened: keep the last line in view */
+	});
+	inp.addEventListener("focus", function () { toEnd(); setTimeout(toEnd, 300); });
+
+	/* ---------- received stream -> messages ----------
+	 * The board sends ASCII lines ending in \n. A command's reply ends with an
+	 * OK or ERR line; <<...>> lines are messages of their own. Lines are
+	 * collected into one message until then, or until the stream goes quiet
+	 * (unsolicited output, e.g. PRINT). */
+	var IDLE_MS = 80;
+	var rxBuf = "", pend = [], crHold = "", idleT = null;
+	function rxReset() { rxBuf = ""; pend = []; crHold = ""; clearTimeout(idleT); }
+	/* Received line end: the sequence that ends a line (normalised to \n).
+	 * Stray CR / LF that are not the line end are dropped. */
+	function rxEol(s) {
+		if (cfg.cr === "cr") return s.replace(/\n/g, "").replace(/\r/g, "\n");
+		if (cfg.cr === "crlf") {
+			s = crHold + s; crHold = "";
+			if (s.charAt(s.length - 1) === "\r") { crHold = "\r"; s = s.slice(0, -1); }	/* LF may be in the next chunk */
+			return s.replace(/\r\n/g, "\uE000").replace(/[\r\n]/g, "").replace(/\uE000/g, "\n");
+		}
+		return s.replace(/\r/g, "");		/* lf */
+	}
+	function rx(s) {
+		s = rxEol(s);
+		rxBuf += s;
+		var i;
+		while ((i = rxBuf.indexOf("\n")) >= 0) {
+			var line = rxBuf.slice(0, i + 1);
+			rxBuf = rxBuf.slice(i + 1);
+			onLine(line);
+		}
+		clearTimeout(idleT);
+		if (pend.length || rxBuf) idleT = setTimeout(flushIdle, IDLE_MS);
+	}
+	function onLine(line) {
+		var body = line.replace(/\n$/, "");
+		var ev = /^<</.test(body);		/* event line: never part of a reply */
+		var led = /^<<LED (\d+),(\d+),(\d+)>>$/.exec(body);
+		if (led) { mirLed(led); return; }	/* mirror frame colour, not shown */
+		if (cap && !ev) { capLine(body); return; }
+		if (ev) { flushPend(); addMsg(line); return; }
+		pend.push(line);
+		if (/^(OK|ERR)\b/.test(body)) flushPend();
+	}
+	function flushPend() { if (pend.length) { addMsg(pend.join("")); pend = []; } }
+	function flushIdle() {
+		flushPend();
+		if (rxBuf && !cap) { addMsg(rxBuf); rxBuf = ""; }	/* a line without \n (prompt) */
+	}
+
+	/* ---------- silent queries (replaces /cfg) ---------- */
+	var capQ = [], cap = null;
+	function query(cmd, cb) { capQ.push({ cmd: cmd, cb: cb }); if (!cap) nextQuery(); }
+	function nextQuery() {
+		var q = capQ.shift();
+		if (!q || state !== "connected") { cap = null; capQ = []; return; }
+		cap = { lines: [], cb: q.cb, timer: setTimeout(function () { capDone(null); }, 1500) };
+		N.write(q.cmd + EOL[cfg.eol]);
+	}
+	function capLine(body) {
+		if (/^OK\b/.test(body)) capDone(cap.lines);
+		else if (/^ERR\b/.test(body)) capDone(null);
+		else cap.lines.push(body);
+	}
+	function capDone(lines) {
+		var c = cap;
+		if (!c) return;
+		clearTimeout(c.timer);
+		cap = null;
+		var v = null;
+		if (lines && lines.length) v = lines[0].trim();	/* NV GET key: the value alone; FCAT: first line */
+		try { c.cb(v); } catch (e) {}
+		if (!cap) nextQuery();			/* the callback may have started a query itself */
+	}
+	function loadNv() {
+		query("NV GET web.hist", function (v) {
+			var n = parseInt(v, 10);
+			if (n > 0) { histMax = n; saveHist(); pos = hist.length; }
+		});
+		/* name: first line of /sys/uiname.txt, else NV web.name (empty by default), else "wavedemo" */
+		query("FCAT /sys/uiname.txt", function (f) {
+			if (f) return setName(f);
+			query("NV GET web.name", function (v) { setName(v || "wavedemo"); });
+		});
+	}
+
+	function setName(n) {
+		document.title = n;
+		$("stitle").textContent = "Settings - " + n;
+	}
+
+	/* ---------- history (local storage, never sent to the board) ---------- */
+	function loadHist() {
+		var h = null;
+		try { h = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+		return Array.isArray(h) ? h : [];
+	}
+	function saveHist() {
+		while (hist.length > histMax) hist.shift();
+		try { localStorage.setItem(KEY, JSON.stringify(hist)); } catch (e) {}
+	}
+
+	/* ---------- connection (Kotlin calls WT.*) ---------- */
+	var state = "idle", wasUp = false, scanning = false, devs = {}, cur = "";
+	var conn = $("conn"), cstat = $("cstat"), devEl = $("devs");
+	function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+	function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+	var mode = load("wtmode", "usb");			/* usb | ble | wifi, remembered */
+	if (["usb", "ble", "wifi"].indexOf(mode) < 0) mode = "usb";
+	var prev = load("wtprev", []);				/* BLE: up to 3 previous devices, most recent first */
+	var recent = load("wtrecent", []);			/* WiFi: last 5 {host, port} */
+	prev.forEach(function (d) { d.uart = true; });		/* connected before: has the UART service */
+	var bsel = prev.length ? prev[0] : null;		/* selected BLE device; default the most recent */
+	var pendBle = null;					/* BLE device being connected (saved on success) */
+	var ns = { usb: false, bt: "none", wifi: {} };		/* last Native.status() */
+
+	function showConn(on) { conn.classList.toggle("on", on); if (on) { setMode(mode); poll(); } }
+	function setConnected(on) {
+		btn.disabled = !on;
+		inp.placeholder = on ? "command" : state === "lost" ? "disconnected - reconnecting..." : "not connected";
+	}
+	function busy() { return state === "connecting" || state === "lost"; }
+	function canGo() {
+		if (mode === "usb") return ns.usb;
+		if (mode === "ble") return ns.bt === "on" && !!bsel && bsel.uart;
+		var h = $("thost").value.trim(), p = parseInt($("tport").value, 10);
+		return !!ns.wifi.on && !!h && p >= 1 && p <= 65535;
+	}
+	function setBtns() {
+		$("sdisc").disabled = state === "idle";		/* always shown; inactive when nothing to disconnect */
+		$("cscan").textContent = scanning ? "Stop Scan" : "Scan";
+		var go = $("cgo");
+		go.textContent = busy() ? "Cancel" : "Connect";	/* Cancel while connecting / retrying */
+		go.classList.toggle("red", busy());		/* green = go, red = stop */
+		go.classList.toggle("green", !busy());
+		go.disabled = !busy() && !canGo();
+	}
+
+	/* ---------- mode tabs and the status poll ---------- */
+	function setMode(m) {
+		mode = m; store("wtmode", m);
+		["usb", "ble", "wifi"].forEach(function (k) {
+			$("t-" + k).classList.toggle("on", k === m);
+			$("m-" + k).classList.toggle("hide", k !== m);
+		});
+		if (m !== "ble" && scanning) N.bleScan(false);
+		$("rlist").classList.add("hide");
+		drawPrev(); drawDevs(); drawStatus();
+	}
+	["usb", "ble", "wifi"].forEach(function (k) { $("t-" + k).onclick = function () { setMode(k); }; });
+	var pollT = null;
+	function poll() {					/* Native.status() every second while the screen is open */
+		clearTimeout(pollT);
+		if (!N || !conn.classList.contains("on")) return;
+		try { ns = JSON.parse(N.status()); } catch (e) {}
+		drawStatus();
+		pollT = setTimeout(poll, 1000);
+	}
+	function drawStatus() {
+		$("usbst").textContent = ns.usb ? "Device ready" : "Waiting...";
+		var bt = ns.bt;
+		$("blest").textContent = bt === "none" ? "No Bluetooth" : bt === "on" ? "Ready" : "Disabled";
+		$("bleen").classList.toggle("hide", bt !== "off");
+		$("blebody").classList.toggle("hide", bt !== "on");
+		var w = ns.wifi || {};
+		$("wst").textContent = !w.on ? "Disabled" : w.conn ? "Connected" : "Not connected";
+		$("wen").classList.remove("hide");
+		$("wen").textContent = w.conn ? "Change" : "Enable";
+		Array.prototype.forEach.call(document.querySelectorAll("#m-wifi .won"), function (r) { r.classList.toggle("hide", !w.on); });
+		var ok = w.ssidState === "ok" || w.ssidState === "unknown";
+		$("wssid").textContent = w.ssidState === "ok" ? w.ssid : w.ssidState === "unknown" ? "-" : "";
+		$("wssiden").classList.toggle("hide", ok);
+		$("wgw").textContent = w.gw ? w.gw + "/" + w.cidr : "-";
+		setBtns();
+	}
+	$("bleen").onclick = function () { N.btEnable(); };
+	$("wen").onclick = function () { N.wifiEnable(); };
+	$("wssiden").onclick = function () { N.ssidEnable(); };
+
+	/* ---------- BLE: previous devices, scan results ---------- */
+	function devRow(d, cls) {
+		var e = document.createElement("div"), s = document.createElement("small");
+		e.className = cls + (bsel && bsel.addr === d.addr ? " sel" : "");
+		e.textContent = d.name || "(no name)";			/* <name> \n <mac> @ <rssi> dBm */
+		s.textContent = d.addr + (d.rssi !== undefined ? " @ " + d.rssi + " dBm" : "");
+		e.appendChild(s);
+		return e;
+	}
+	function select(d) {				/* only a UART device can be connected; previous devices are */
+		bsel = { addr: d.addr, name: d.name || d.addr, uart: d.uart !== false };
+		drawPrev(); drawDevs(); setBtns();
+	}
+	function longPress(e, fn) {				/* ~0.6 s press; the click after it is ignored */
+		var t = null;
+		function stop() { clearTimeout(t); t = null; }
+		e.addEventListener("pointerdown", function () { e.lp = false; t = setTimeout(function () { e.lp = true; fn(); }, 600); });
+		["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { e.addEventListener(ev, stop); });
+		e.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+	}
+	function drawPrev() {
+		var el = $("bprev");
+		el.textContent = "";
+		prev.forEach(function (d) {
+			var e = devRow(d, "");
+			e.onclick = function () { if (!e.lp) select(d); };
+			longPress(e, function () { forgetAsk(d); });
+			el.appendChild(e);
+		});
+	}
+	function drawDevs() {
+		devEl.textContent = "";
+		Object.keys(devs).sort(function (a, b) {	/* UART devices first, then closest first */
+			var A = devs[a], B = devs[b];
+			return (B.uart - A.uart) || (B.rssi - A.rssi);
+		}).forEach(function (a) {
+			var d = devs[a], e = devRow(d, d.uart ? "uart" : "grey");
+			e.onclick = function () { select(d); };
+			devEl.appendChild(e);
+		});
+	}
+	$("cscan").onclick = function () {
+		if (!scanning) { bsel = null; drawPrev(); }	/* scan: nothing selected */
+		N.bleScan(!scanning);
+		setBtns();
+	};
+	var fgtDev = null;
+	function forgetAsk(d) { fgtDev = d; $("fgtmsg").textContent = "Forget " + (d.name || d.addr) + "?"; $("fgt").classList.add("on"); }
+	$("fgtno").onclick = function () { $("fgt").classList.remove("on"); };
+	$("fgtyes").onclick = function () {
+		$("fgt").classList.remove("on");
+		prev = prev.filter(function (p) { return p.addr !== fgtDev.addr; });
+		store("wtprev", prev);
+		if (bsel && bsel.addr === fgtDev.addr) bsel = prev.length ? prev[0] : null;
+		drawPrev(); drawDevs(); setBtns();
+	};
+
+	/* ---------- WiFi: IP:Port, recent list, protocol ---------- */
+	function tcpProto() {				/* Raw / Telnet only: never touches the typed IP:Port */
+		$("traw").classList.toggle("on", !tcpCfg.telnet); $("ttel").classList.toggle("on", tcpCfg.telnet);
+		$("smt").disabled = tcpCfg.telnet;
+	}
+	function tcpShow() { $("thost").value = tcpCfg.host; $("tport").value = tcpCfg.port; tcpProto(); }
+	function tcpSave() { store(TKEY, tcpCfg); }
+	$("traw").onclick = function () { tcpCfg.telnet = false; tcpSave(); tcpProto(); };
+	$("ttel").onclick = function () { tcpCfg.telnet = true; tcpSave(); tcpProto(); };
+	$("thost").oninput = $("tport").oninput = setBtns;
+	$("trec").onclick = function (e) {
+		e.stopPropagation();
+		var el = $("rlist");
+		if (!el.classList.contains("hide")) { el.classList.add("hide"); return; }
+		el.textContent = "";
+		if (!recent.length) { var n = document.createElement("div"); n.className = "grey"; n.textContent = "(none yet)"; el.appendChild(n); }
+		recent.forEach(function (r) {
+			var d = document.createElement("div");
+			d.textContent = r.host + ":" + r.port;
+			d.onclick = function () { $("thost").value = r.host; $("tport").value = r.port; el.classList.add("hide"); setBtns(); };
+			el.appendChild(d);
+		});
+		el.classList.remove("hide");
+	};
+	conn.addEventListener("click", function () { $("rlist").classList.add("hide"); });
+	tcpShow();
+
+	/* ---------- Connect / Cancel ---------- */
+	$("cgo").onclick = function () {
+		if (busy()) { N.disconnect(); return; }
+		cstat.textContent = "";
+		if (mode === "usb") { N.usbConnect(); return; }
+		if (mode === "ble") {
+			if (!bsel) return;
+			if (scanning) N.bleScan(false);
+			pendBle = bsel;
+			N.bleConnect(bsel.addr, bsel.name);
+			return;
+		}
+		var h = $("thost").value.trim(), p = parseInt($("tport").value, 10);
+		if (!h || !(p >= 1 && p <= 65535)) return;
+		tcpCfg.host = h; tcpCfg.port = p; tcpSave();
+		N.tcpConnect(h, p, tcpCfg.telnet);
+	};
+	function remember(info) {				/* a link came up: BLE previous / WiFi recent lists */
+		if (/^ble:/.test(info) && pendBle) {
+			var d = pendBle;
+			d.uart = true;
+			prev = [d].concat(prev.filter(function (p) { return p.addr !== d.addr; })).slice(0, 3);
+			store("wtprev", prev);
+			bsel = d;
+		} else if (/^(tcp|telnet):/.test(info)) {
+			var r = { host: tcpCfg.host, port: tcpCfg.port };
+			recent = [r].concat(recent.filter(function (x) { return x.host !== r.host || x.port !== r.port; })).slice(0, 5);
+			store("wtrecent", recent);
+		}
+	}
+
+	/* ---------- credits (i) ---------- */
+	$("cinfo").onclick = function () {
+		$("credtxt").textContent = "version: " + (N ? N.version() : "?") +
+			"\nSlopagent: Claude\nSloptroller: BlueChip\nSlopability: MIT Licence";
+		$("cred").classList.add("on");
+	};
+	$("cred").onclick = function () { $("cred").classList.remove("on"); };
+
+	var WT = window.WT = {};
+	WT.state = function (st, info) {
+		state = st;
+		if (st === "connected") {
+			showConn(false);
+			cstat.textContent = "";
+			cur = info;				/* "usb:PATH", "ble:NAME", "tcp:HOST:PORT" or "telnet:HOST:PORT" */
+			remember(info);
+			add("<<connect:" + cur + ">>\n", "sys");
+			wasUp = true;
+			rxReset();
+			setConnected(true);
+			loadNv();
+			mirSync();				/* a new link starts with the mirror off */
+		} else if (st === "connecting") {
+			setConnected(false);
+			cstat.textContent = "connecting: " + info;
+		} else if (st === "lost") {
+			setConnected(false);
+			if (cap) capDone(null);
+			if (wasUp) add("<<disconnect:" + cur + ">>\n", "sys");	/* once, not per retry */
+			else cstat.textContent = info;
+			wasUp = false;
+		} else {					/* idle: user disconnect or failure */
+			setConnected(false);
+			if (cap) capDone(null);
+			if (wasUp) add("<<disconnect:" + cur + ">>\n", "sys");
+			wasUp = false;
+			showConn(true);
+		}
+		setBtns();
+	};
+	WT.error = function (msg) {
+		cstat.textContent = msg;
+		if (!conn.classList.contains("on")) add("[" + msg + "]\n", "sys");
+	};
+	WT.rx = rx;
+	WT.frame = function (b64) {			/* LCD mirror band from Kotlin (RxSplitter) */
+		var bin = atob(b64), u = new Uint8Array(bin.length);
+		for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+		mirFrame(u.buffer);
+	};
+	WT.scan = function (on) { scanning = on; if (on) { devs = {}; drawDevs(); } setBtns(); };
+	WT.dev = function (addr, name, rssi, uart) {
+		var o = devs[addr] || {};			/* a name / UART seen in any packet is kept */
+		devs[addr] = { addr: addr, name: name || o.name || "", rssi: rssi, uart: !!uart || !!o.uart };
+		drawDevs();
+	};
+	$("cset").onclick = function () { $("set").classList.add("on"); };
+	$("sbtn").onclick = function (e) { e.stopPropagation(); hideList(); $("set").classList.add("on"); };
+	$("sclose").onclick = function () { $("set").classList.remove("on"); inp.focus(); };
+	$("sdisc").onclick = function () {		/* confirm first */
+		$("dscmsg").textContent = "Disconnect from " + (state === "connected" ? cur : "the board") + "?";
+		$("dsc").classList.add("on");
+	};
+	$("dscno").onclick = function () { $("dsc").classList.remove("on"); };
+	$("dscyes").onclick = function () { $("dsc").classList.remove("on"); $("set").classList.remove("on"); N.disconnect(); };
+	/* Clear permissions: Android 13+ revokes and restarts; older versions open the app's settings */
+	$("sperm").onclick = function () {
+		var api = N ? N.sdkInt() : 0;
+		$("cpdmsg").textContent = api >= 33
+			? "New Android Version (>=13)\nPress OK to clear permissions and restart"
+			: "Old Android Version (<13)\npress OK to open systems settings";
+		$("cpd").classList.add("on");
+	};
+	$("cpdno").onclick = function () { $("cpd").classList.remove("on"); };
+	$("cpdyes").onclick = function () { $("cpd").classList.remove("on"); N.clearPerms(); };
+
+	/* ---------- input ---------- */
+	function send() {
+		var line = inp.value;
+		if (line.trim() === "") return;
+		if (state !== "connected") {
+			add("[not connected]\n", "sys");
+			toEnd();
+			return;
+		}
+		add("$ " + line + "\n", "cmd");
+		toEnd();
+		N.write(line + EOL[cfg.eol]);
+		if (line.charAt(0) !== " ") {		/* leading space: sent, not remembered */
+			var dup = hist.indexOf(line);		/* exact (case-sensitive) duplicate: drop the old entry */
+			if (dup >= 0) hist.splice(dup, 1);
+			hist.push(line);
+			saveHist();
+		}
+		pos = hist.length;
+		draft = "";
+		inp.value = "";
+	}
+	btn.onclick = function () { send(); inp.focus(); };
+	inp.onkeydown = function (e) {
+		if (e.key === "Enter") {
+			e.preventDefault();
+			send();
+		} else if (e.key === "ArrowUp") {
+			e.preventDefault();
+			if (pos === hist.length) draft = inp.value;
+			if (pos > 0) inp.value = hist[--pos];
+		} else if (e.key === "ArrowDown") {
+			e.preventDefault();
+			if (pos < hist.length) {
+				pos++;
+				inp.value = (pos === hist.length) ? draft : hist[pos];
+			}
+		}
+	};
+
+	/* ---------- history list (^ button) ---------- */
+	function hideList() { hlist.style.display = "none"; }
+	function showList() {
+		hlist.textContent = "";
+		if (hist.length === 0) {
+			var e = document.createElement("div");
+			e.className = "none";
+			e.textContent = "(no history)";
+			hlist.appendChild(e);
+		}
+		hist.forEach(function (cmd, i) {		/* oldest at top, newest next to the input */
+			var e = document.createElement("div");
+			e.textContent = cmd;
+			e.onclick = function () {
+				inp.value = cmd;
+				pos = i;
+				hideList();
+				inp.focus();
+			};
+			hlist.appendChild(e);
+		});
+		hlist.style.bottom = bar.offsetHeight + "px";
+		hlist.style.display = "block";
+		hlist.scrollTop = hlist.scrollHeight;
+	}
+	hbtn.onclick = function (e) {
+		e.stopPropagation();
+		if (hlist.style.display === "block") hideList(); else showList();
+	};
+	hlist.onclick = function (e) { e.stopPropagation(); };
+	document.addEventListener("click", hideList);
+
+	/* ---------- LCD mirror box ---------- */
+	/* While the box is rolled down the board sends the changed area of the panel
+	 * as frames (<<SCR ON>> / <<SCR OFF>>), in bands of at most 16 KB. Payload:
+	 * rotation as mapped (0..3), x y w h (u16 LE, native 172 x 320), RGB565 (u16 LE).
+	 * The picture is shown turned by -90 deg x rotation: upright for the ROT. */
+	var NW = 172, NH = 320, MKEY = "wdmir";
+	var mir = $("mir"), mcv = $("mcv"), mroll = $("mroll"), mrot = $("mrot"), mgrip = $("mgrip");
+	var nat = document.createElement("canvas");
+	nat.width = NW; nat.height = NH;
+	var nctx = nat.getContext("2d"), mctx = mcv.getContext("2d");
+	var mst = { rolled: false, w: 172 }, mphys = 0, mOnSent = false;	/* first use: rolled down */
+	try { var ms = JSON.parse(localStorage.getItem(MKEY)); if (ms) mst = { rolled: ms.rolled === true, w: ms.w || 172 }; } catch (e) { }
+	function mirSave() { try { localStorage.setItem(MKEY, JSON.stringify(mst)); } catch (e) { } }
+	function mirKind() { return cur.split(":")[0]; }		/* "usb" / "ble" of the current (last) link */
+	function mirOn() {				/* telnet mode never: the board does not double 0xFF in frames */
+		var k = mirKind();
+		return k === "usb" ? cfg.mirUsb === "1" : k === "ble" ? cfg.mirBle === "1" : k === "tcp" ? cfg.mirTcp === "1" : false;
+	}
+	function mirSend(on) {
+		if (state === "connected" && on !== mOnSent) { N.write((on ? "<<SCR ON>>" : "<<SCR OFF>>") + EOL[cfg.eol]); mOnSent = on; }
+	}
+	function mirSync() {
+		mOnSent = false;			/* the board starts each link with the mirror off */
+		mirShow();
+	}
+	function mirLed(m) {
+		var c = [m[1], m[2], m[3]].map(Number), off = !(c[0] || c[1] || c[2]);
+		c = c.map(function (v) { return off ? 0 : Math.round(v * 0.7 + 0x99 * 0.3); });	/* softer, like the real LED */
+		mir.style.setProperty("--led", "rgb(" + c.join(",") + ")");
+	}
+	function mirSize() {
+		/* mst.w = width in portrait: the scale stays the same when the board rotates;
+		 * a landscape picture wider than the screen is reduced to fit */
+		var land = mphys & 1, lw = land ? NH : NW, lh = land ? NW : NH;
+		var w = Math.max(80, Math.min(lw * mst.w / NW, window.innerWidth - 28));
+		mcv.width = lw; mcv.height = lh;
+		mcv.style.width = w + "px";
+		mcv.style.height = Math.round(w * lh / lw) + "px";
+		mrot.textContent = "MIRROR";
+		mirDraw();
+	}
+	function mirDraw() {
+		mctx.save();
+		mctx.setTransform(1, 0, 0, 1, 0, 0);
+		mctx.translate(mcv.width / 2, mcv.height / 2);
+		mctx.rotate(-mphys * Math.PI / 2);
+		mctx.drawImage(nat, -NW / 2, -NH / 2);
+		mctx.restore();
+	}
+	function mirFrame(buf) {
+		var b = new DataView(buf);
+		if (buf.byteLength < 9) return;
+		var p = b.getUint8(0) & 3, x = b.getUint16(1, true), y = b.getUint16(3, true);
+		var w = b.getUint16(5, true), h = b.getUint16(7, true);
+		if (w && h && buf.byteLength >= 9 + w * h * 2) {
+			var img = nctx.createImageData(w, h), d = img.data, o = 9;
+			for (var i = 0; i < w * h; i++, o += 2) {
+				var v = b.getUint16(o, true);
+				d[i * 4]     = ((v >> 11) & 31) * 255 / 31;
+				d[i * 4 + 1] = ((v >> 5) & 63) * 255 / 63;
+				d[i * 4 + 2] = (v & 31) * 255 / 31;
+				d[i * 4 + 3] = 255;
+			}
+			nctx.putImageData(img, x, y);
+		}
+		if (p !== mphys) { mphys = p; mirSize(); } else mirDraw();
+	}
+	function mirShow() {
+		var on = mirOn();
+		mir.classList.toggle("on", on);
+		mir.classList.toggle("rolled", mst.rolled);
+		mroll.textContent = mst.rolled ? "v" : "^";
+		mirSize();
+		mirSend(on && !mst.rolled);
+	}
+	mroll.onclick = function () { mst.rolled = !mst.rolled; mirSave(); mirShow(); };
+	mgrip.onpointerdown = function (e) {			/* drag left / down = bigger */
+		e.preventDefault();
+		var x0 = e.clientX, w0 = mcv.offsetWidth;
+		mgrip.setPointerCapture(e.pointerId);
+		mgrip.onpointermove = function (m) {		/* displayed width -> portrait width (scale) */
+			var lw = (mphys & 1) ? NH : NW;
+			mst.w = Math.max(40, (w0 + (x0 - m.clientX)) * NW / lw);
+			mirSize();
+		};
+		mgrip.onpointerup = function () { mgrip.onpointermove = mgrip.onpointerup = null; mirSave(); };
+	};
+	window.addEventListener("resize", mirSize);
+
+	/* ---------- F1: key list ---------- */
+	var keys = $("keys");
+	document.addEventListener("keydown", function (e) {
+		if (e.key === "F1") { e.preventDefault(); keys.classList.toggle("on"); }
+		else if (e.key === "Escape" && keys.classList.contains("on")) { e.preventDefault(); keys.classList.remove("on"); }
+	});
+	keys.onclick = function () { keys.classList.remove("on"); };
+
+	applyCfg();
+	setConnected(false);
+	setBtns();
+	showConn(true);
+	if (!N) { cstat.textContent = "no native bridge (not running in the app)"; return; }
+	N.setKeepAlive(cfg.tka === "1", false);
+	N.setKeepScreenOn(cfg.kso === "1");
+	N.ready();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+MythosUI - wishlist (not scheduled)
+===================================
+
+- Scrollback limit: cap the log (e.g. 5000 lines, setting), oldest lines dropped.
+- Clear screen: a button or command that wipes the log.
+- Save / share log: export the session as .txt through Android's share sheet.
+- Timestamps: optional hh:mm:ss.mmm prefix on received lines (setting).
+- Quick commands: a row of user-defined buttons for frequent commands.
+- Search the log: find text in the output, with next / previous.
+- Special keys: send Ctrl-C, Esc, Tab, Break.
+- Auto-connect on launch: reconnect to the last link when the app opens.
+- Volume keys change the font size (setting).
+- Hex view: show received bytes as hex, for protocol debugging.
+- Fuller terminal emulation: VT100 cursor movement and screen clearing,
+  so the board can draw full-screen text UIs.

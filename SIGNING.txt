@@ -1,0 +1,64 @@
+MythosUI - release signing key
+==============================
+
+1. MAKE THE KEY  (Linux, as user android)
+
+   cd ~
+   keytool -genkeypair -v -storetype PKCS12 \
+     -keystore mythosui-release.jks -alias mythosui \
+     -keyalg RSA -keysize 4096 -validity 10000
+   chmod 600 mythosui-release.jks
+
+   - It asks for one password (PKCS12: the same for the store and the key).
+   - The name fields can be anything.
+   - Typing the password at the prompt keeps it out of your shell history.
+
+
+2. RECORD THE FINGERPRINT  (proves a restored copy is the right one)
+
+   keytool -list -v -keystore mythosui-release.jks -alias mythosui | grep SHA256
+
+
+3. TO TEXT, FOR THE PASSWORD MANAGER
+
+   base64 -w0 mythosui-release.jks > mythosui-release.b64
+   cat mythosui-release.b64
+
+   Make one entry, e.g. "MythosUI signing key":
+     Password    : the keystore password
+     Username    : mythosui   (the alias)
+     Note        : the whole base64 line (about 3-4 KB of text)
+     Note        : the SHA256 fingerprint line
+
+   Then delete the text copy:
+
+   shred -u mythosui-release.b64
+
+
+4. RESTORE  (new machine, or after a loss)
+
+   Paste the base64 text from the entry into a file, then decode it:
+
+   nano ~/mythosui-release.b64
+   base64 -d ~/mythosui-release.b64 > ~/mythosui-release.jks
+   chmod 600 ~/mythosui-release.jks
+   shred -u ~/mythosui-release.b64
+
+   Check the fingerprint. It must match the one saved in the entry:
+
+   keytool -list -v -keystore ~/mythosui-release.jks -alias mythosui | grep SHA256
+
+
+5. TELL THE BUILD WHERE IT IS  (go list item 2)
+
+   Add to ~/.gradle/gradle.properties, then: chmod 600 ~/.gradle/gradle.properties
+
+   MYTHOS_KEYSTORE=/home/android/mythosui-release.jks
+   MYTHOS_KEY_ALIAS=mythosui
+   MYTHOS_KEYSTORE_PASSWORD=<your password>
+
+
+RULES
+   - Back up the .jks file and its password. Lose either and updates can no longer
+     install over the existing app: users have to uninstall first and lose their settings.
+   - Never put the .jks file or the password in the zip, the project or GitHub.

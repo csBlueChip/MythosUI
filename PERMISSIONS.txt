@@ -1,0 +1,63 @@
+MythosUI 0.2.26 - Android permissions
+=====================================
+
+Required = MythosUI can't do its job without it.
+Optional = a feature degrades or is missing without it; everything else still works.
+Install  = granted automatically when the app is installed; it never asks.
+Runtime  = Android asks you, at the moment stated.
+
+USB needs no permission entry: Android asks "Allow MythosUI to access <device>?"
+for each board, the first time you connect it.
+
+
+BLUETOOTH_SCAN                      Optional (BLE), Runtime, Android 12+
+    Asked: first tap on Scan (or BLE Enable).
+    Why:   find nearby BLE devices.
+    Without it: no BLE scan. USB and WiFi work.
+    Declared "neverForLocation": scan results are never used to locate you.
+
+BLUETOOTH_CONNECT                   Optional (BLE), Runtime, Android 12+
+    Asked: together with BLUETOOTH_SCAN.
+    Why:   connect to the board, read device names, show the "turn on
+           Bluetooth" prompt.
+    Without it: no BLE.
+
+BLUETOOTH, BLUETOOTH_ADMIN          Optional (BLE), Install, Android 8-11 only
+    Why:   the older Bluetooth permissions that BLUETOOTH_SCAN/CONNECT replace.
+
+ACCESS_FINE_LOCATION                Optional, Runtime
+ACCESS_COARSE_LOCATION
+    Asked: Android 8-11: first BLE scan. All versions: WiFi box, SSID [Enable].
+    Why:   Android 8-11 only allows BLE scanning with location. On every
+           version, Android only reveals the Wi-Fi network name (SSID) to apps
+           with location. MythosUI never reads your location.
+    Without it: Android 8-11 has no BLE scan; the SSID shows [Enable].
+           Telnet itself works without it.
+
+INTERNET                            Required (WiFi), Install
+    Why:   open the TCP / telnet connection to the board.
+    Without it: no WiFi connection.
+
+ACCESS_NETWORK_STATE                Optional, Install
+    Why:   WiFi box: connected or not, gateway, IP/CIDR.
+    Without it: the WiFi box can't show the network state.
+
+ACCESS_WIFI_STATE                   Optional, Install
+    Why:   WiFi box: Wi-Fi on or off, SSID. Also needed for the KeepAlive Wi-Fi lock.
+    Without it: WiFi box status and KeepAlive are missing.
+
+FOREGROUND_SERVICE                  Optional (KeepAlive), Install
+FOREGROUND_SERVICE_SPECIAL_USE      Android 14+
+    Why:   "Telnet KeepAlive" on: a foreground service keeps the telnet link
+           open while the screen is locked or the app is in the background.
+    Without it: no KeepAlive; the link is closed cleanly when you leave the app.
+
+WAKE_LOCK                           Optional (KeepAlive), Install
+    Why:   KeepAlive: keeps the CPU and Wi-Fi awake so the link is not
+           silently dropped while locked.
+
+POST_NOTIFICATIONS                  Optional (KeepAlive), Runtime, Android 13+
+    Asked: when you switch "Telnet KeepAlive" on.
+    Why:   show the permanent "MythosUI connected" notification that Android
+           requires for a foreground service.
+    Without it: KeepAlive still works; the notification is hidden.
