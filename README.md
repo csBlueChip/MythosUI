@@ -12,7 +12,7 @@ First off: I have absolutely zero knowledge of Android development<br/>
 
 ## JUST GIVE ME THE APK !!
 
-[Download the APK](https://github.com/<user>/<repo>/releases/latest)
+[Download the APK](https://github.com/csBlueChip/MythosUI/releases/latest)
 
 ## WHY
 
