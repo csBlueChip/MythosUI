@@ -6,6 +6,10 @@
 First off: I have absolutely zero knowledge of Android development<br/>
 ...This is 100% pure unadulterated slopcode, by Claude Opus 5.5 on Medium effort
 
+## JUST GIVE ME THE APK !!
+
+[Download the APK](https://github.com/<user>/<repo>/releases/latest)
+
 ## WHY
 
 I tried Kai Morich's tools, they're great - BUT - they lack support for truly proportional fonts, esp. unicode box-drawing characters.
@@ -60,7 +64,3 @@ and there is a big red "CLEAR PERMISSIONS" button in the settings screen for lat
 However, should wish to compile it youself, Claude wrote me a nice set
 of instructions which should have you up and running in about 20-30 minutes.
 [Claude's build notes](README_CLAUDE.md)
-
-## JUST GIVE ME THE APK !!
-
-[Download the APK](https://github.com/<user>/<repo>/releases/latest)
