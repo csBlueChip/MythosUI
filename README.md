@@ -1,6 +1,10 @@
 <!-- ![MythosUI icon](MythosUI-icon-512.png) -->
 <img src="MythosUI-icon-512.png" width="128" alt="MythosUI">
 
+| USB | BLE | WiFi | Terminal | Settings | Credits |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <img src="screenshots/1_usb.jpg" width="100"> | <img src="screenshots/2_ble.jpg" width="100"> | <img src="screenshots/3_wifi.jpg" width="100"> | <img src="screenshots/4_mirror.jpg" width="100"> | <img src="screenshots/5_settings.jpg" width="100"> | <img src="screenshots/6_credits.jpg" width="100">
+
 ## WARNING
 
 First off: I have absolutely zero knowledge of Android development<br/>
