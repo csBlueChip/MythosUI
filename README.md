@@ -1,9 +1,9 @@
 <!-- ![MythosUI icon](MythosUI-icon-512.png) -->
 <img src="MythosUI-icon-512.png" width="128" alt="MythosUI">
 
-| USB | BLE | WiFi | Terminal | Settings | Credits |
-|:-:|:-:|:-:|:-:|:-:|:-:|
-| <img src="screenshots/1_usb.jpg" width="100"> | <img src="screenshots/2_ble.jpg" width="100"> | <img src="screenshots/3_wifi.jpg" width="100"> | <img src="screenshots/4_mirror.jpg" width="100"> | <img src="screenshots/5_settings.jpg" width="100"> | <img src="screenshots/6_credits.jpg" width="100">
+| USB | BLE | WiFi | Engine | Raw Hex | Timestamps | Settings | Advanced | Credits |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| <img src="screenshots/1_usb.png" width="100"> | <img src="screenshots/2_ble.png" width="100"> | <img src="screenshots/3_wifi.png" width="100"> | <img src="screenshots/4_mirror.png" width="100"> | <img src="screenshots/5_hex.png" width="100"> | <img src="screenshots/6_timestamp.png" width="100"> | <img src="screenshots/7_settings.png" width="100"> | <img src="screenshots/7_advanced.png" width="100"> | <img src="screenshots/9_credits.png" width="100"> |
 
 ## WARNING
 
