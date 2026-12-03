@@ -3,7 +3,7 @@
 
 | USB | BLE | WiFi | Engine | Raw Hex | Timestamps | Settings | Advanced | Credits |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <img src="screenshots/1_usb.png" width="100"> | <img src="screenshots/2_ble.png" width="100"> | <img src="screenshots/3_wifi.png" width="100"> | <img src="screenshots/4_mirror.png" width="100"> | <img src="screenshots/5_hex.png" width="100"> | <img src="screenshots/6_timestamp.png" width="100"> | <img src="screenshots/7_settings.png" width="100"> | <img src="screenshots/7_advanced.png" width="100"> | <img src="screenshots/9_credits.png" width="100"> |
+| <img src="screenshots/1_usb.png" width="100"> | <img src="screenshots/2_ble.png" width="100"> | <img src="screenshots/3_wifi.png" width="100"> | <img src="screenshots/4_mirror.png" width="100"> | <img src="screenshots/5_hex.png" width="100"> | <img src="screenshots/6_timestamp.png" width="100"> | <img src="screenshots/7_settings.png" width="100"> | <img src="screenshots/8_advanced.png" width="100"> | <img src="screenshots/9_credits.png" width="100"> |
 
 ## WARNING
 
