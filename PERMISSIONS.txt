@@ -1,4 +1,4 @@
-MythosUI 0.2.26 - Android permissions
+MythosUI 0.9.04 - Android permissions
 =====================================
 
 Required = MythosUI can't do its job without it.

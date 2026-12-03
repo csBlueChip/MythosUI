@@ -68,3 +68,14 @@ and there is a big red "CLEAR PERMISSIONS" button in the settings screen for lat
 However, should wish to compile it youself, Claude wrote me a nice set
 of instructions which should have you up and running in about 20-30 minutes.
 [Claude's build notes](README_CLAUDE.md)
+
+
+## Do you take feature requests?
+
+Yes. The devotion I give to the task will probably a reflection of the size of your bribe.
+
+1. Polite, detailed, request ...It'll likely get done
+...
+5. Buy me dinner ...It'll get done
+...
+10. Pay for my next holiday ...Consider it done

@@ -47,6 +47,11 @@
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/usb_filter" />
         </activity>
+        <provider
+            android:name=".LogProvider"
+            android:authorities="${applicationId}.log"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <service
             android:name=".KeepService"
             android:exported="false"

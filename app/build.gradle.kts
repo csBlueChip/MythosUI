@@ -17,8 +17,8 @@ android {
         applicationId = "com.cyborgsystems.bluechip.mythosui"
         minSdk = 26
         targetSdk = 34
-        versionCode = 26
-        versionName = "0.2.26"
+        versionCode = 904
+        versionName = "0.9.04"
     }
 
     buildFeatures { buildConfig = true }       // BuildConfig.DEBUG: WebView debugging and logging only in debug

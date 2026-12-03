@@ -1,6 +1,6 @@
 <img src="MythosUI-icon-512.png" width="128" alt="MythosUI">
 
-# MythosUI 0.2.26 – USB / BLE serial terminal for the wavedemo board
+# MythosUI 0.9.04 – USB / BLE serial terminal for the wavedemo board
 
 The wavedemo web terminal, running in a WebView. Kotlin moves the bytes:
 - **Telnet:** plain TCP (Raw) or the telnet protocol.
@@ -39,8 +39,8 @@ cd MythosUI
 ./build.sh
 ```
 Every build produces two APKs:
-- `app/build/outputs/apk/debug/MythosUI-0.2.x-debug.apk`: for development. WebView debugging (`chrome://inspect`) and logging (`adb logcat -s MythosUI`) are on.
-- `app/build/outputs/apk/release/MythosUI-0.2.x.apk`: the one to distribute. Debugging and logging are off, the code is shrunk, and it's signed with your key.
+- `app/build/outputs/apk/debug/MythosUI-<version>-debug.apk`: for development. WebView debugging (`chrome://inspect`) and logging (`adb logcat -s MythosUI`) are on.
+- `app/build/outputs/apk/release/MythosUI-<version>.apk`: the one to distribute. Debugging and logging are off, the code is shrunk, and it's signed with your key.
   - The release is skipped if no key is set up: see **SIGNING.txt** (make the key once, store it in a password manager, restore it).
   - A release without the key is refused rather than built unsigned.
 
@@ -98,7 +98,7 @@ Wireless option (Android 11+): enable **Wireless debugging** and tap **Pair with
 MythosUI replaces the earlier WaveTerm test builds, which are a separate app to Android. To remove one: `adb uninstall com.example.waveterm`.
 
 ```bash
-adb install -r app/build/outputs/apk/release/MythosUI-0.2.x.apk     # or .../debug/MythosUI-0.2.x-debug.apk
+adb install -r app/build/outputs/apk/release/MythosUI-<version>.apk     # or .../debug/MythosUI-<version>-debug.apk
 ```
 - The debug and release APKs are signed with different keys. To switch between them, uninstall first: `adb uninstall com.cyborgsystems.bluechip.mythosui`.
 - The `-r` flag keeps your history and settings when updating.
@@ -124,16 +124,49 @@ adb install -r app/build/outputs/apk/release/MythosUI-0.2.x.apk     # or .../deb
   - **Raw** (default) is plain TCP, nothing added or removed. Use this with the wavedemo board; the LCD mirror needs it.
   - **Telnet** is the real telnet protocol. `IAC` commands are stripped, every option is refused, and 0xFF is doubled on send. The LCD mirror is always off in this mode, because the board doesn't double 0xFF in frames.
   - **Lost link:** retries every 2 s. A board that lost power is noticed on the next send.
-  - **Telnet KeepAlive** (⚙, default off):
+  - **KeepAlive** (WiFi tab, default off):
     - **On:** a permanent "MythosUI connected" notification keeps the link alive while the phone is locked or the app is in the background. If the link stays down for 5 minutes while the app is in the background (e.g. the board is off), the connection is closed and the notification goes; it reconnects when you return to the app.
     - **Off:** leaving the app closes the link cleanly, so the board sees the disconnect, and it reconnects when you come back.
   - **Firewall apps:** a firewall or VPN app such as Rethink must allow MythosUI, or every connection is reset after a few seconds.
-- **⚙ (settings):** font, font size, line spacing, mirror, KeepAlive and Keep Screen On switches, received line-end, send line-end, [Clear Permissions], [Disconnect] (asks first; grey when not connected) and [OK].
-  - **[Clear Permissions]:** on Android 13+ it revokes MythosUI's runtime permissions and restarts the app. On older versions it opens MythosUI's page in Android's settings, where you remove them yourself. USB "always open" choices are under "Open by default" in that page.
-  - **Text is UTF-8 in both directions.**
-  - **Fonts:** Cascadia Mono (default) and DejaVu Sans Mono are bundled. Cascadia draws box, block, braille and legacy-computing characters at exactly the ASCII width, the same as the web UI on Windows. DejaVu fills in the arrows Cascadia lacks.
-  - **Line spacing:** use `1.0 (art)` for drawings (vertical lines join) and `1.35 (text)` for reading.
-  - **Received line end:** the sequence that ends a line (LF, CR or CR LF; default LF). Any other CR or LF is dropped.
+- **⚙ Settings:**
+  - Font, Font Size, Line Spacing.
+  - **Mythos Engine** (default on). Off makes MythosUI a plain serial terminal:
+    - nothing is sent on connect;
+    - every received line is shown as it arrives (including `<<…>>` lines and mirror bytes);
+    - no OK/ERR colouring;
+    - the mirror and Send Time switches are greyed out;
+    - ANSI colours and DEC line drawing still work.
+  - **LCD Mirror USB / BLE / Telnet** (default on / off / on).
+  - **Send Local Time** (default on): sends `<<TIME n>>` (local time) on every connect. Needs firmware 0.8.4+.
+  - **Keep Screen On** (default off): no screen timeout while connected.
+  - Bottom buttons: [Disconnect] (asks first; grey when not connected), [Advanced], [OK].
+- **Settings - Advanced:** Received Line-end, Send Line-end, Shortcut Buttons (below), **High-Speed BLE** (default on: high-priority connection interval and 2M PHY, typically 2–4× faster, at some battery cost; applies from the next BLE connect) and [Clear Permissions].
+- **Shortcut Buttons:** switch them on in Settings - Advanced and choose Shortcut Rows (1–9) and Shortcut Cols (4–9). They appear as low buttons just above the input bar, row 1 nearest it. All 81 keep their content when hidden.
+  - **Tap:** sends the button; tap a running repeat to stop it. **Hold, then release:** edit. **Hold and drag:** swap with the nearest button where you let go; letting go away from the grid cancels.
+  - **Editor:**
+    - Name;
+    - Type: Text (literal, with Line-end Default / Insert / None / LF / CR / CR LF) or Hex (with Line-end None / LF / CR / CR LF);
+    - **Hex input:** always overwrite. Tap the hex box to open the keypad under it, and tap a digit to move the cursor there. Move the cursor past the last byte and a grey `00` appears; typing makes it real, and it's never saved. Keypad: **ins** inserts `00` before the current byte, **del** removes it, **← / →** move the cursor one digit.
+    - Repeat, with Count (0 = forever) and Delay (ms, steps of 10);
+    - [Clear] empties the form; [OK] saves it.
+  - **Special → Brk:** sends a serial break of the set length (ms, default 250). USB: a real line break. Telnet mode: `IAC BRK`. BLE and Raw TCP have no break, so the log shows `[BRK ignored]`. Brk buttons have no line-end and don't repeat.
+  - **Insert:** puts the text into the input box at the cursor instead of sending it.
+  - **Hex buttons** send exact bytes, and the log shows them as `$ [41 42 0D]`.
+  - **Repeating buttons** have a white dashed border, which moves while they run. While running, the label shows the sends still to come, in orange; an infinite repeat turns orange and counts up instead.
+  - **Save / Load** (Config Backup): choose Buttons, Settings or All. Android's file picker then saves or opens a `.cfg` file (readable JSON) anywhere you like, e.g. Downloads or Drive; share it from there. Loading takes only the part you chose and ignores anything it doesn't recognise.
+- **Toolbar** (Mythos Engine off only), along the top: Search · Share · Clear | Timestamps · N: · FF · A.
+  - **Search:** a search row with ↑ (older) and ↓ (newer); case-insensitive, and all matches are highlighted.
+  - **Share:** the whole log, as shown, through Android's share sheet. To share part of it, long-press in the log, select the text, and use Share from Android's own selection menu.
+  - **Clear:** asks "clear scrollback?" first.
+  - **Timestamps:** an `hh:mm:ss.mmm` prefix on received and sent lines.
+  - **N: / 0:** toggles the hex offset column. A long press switches between N: (keeps counting) and 0: (restarts at `0000` for each burst of received data). The offset has 4 digits and wraps.
+  - **FF (hex):** shows bytes received while it's on as `0000 48 65 6c … Hel`. A long press opens `[−][n][+]` for the bytes per line (1–64, default 16).
+  - **A:** toggles the hex text column. Bytes 0–31 are shown as the character 64 higher (`0x0A` → `J`), in red; bytes 127–255 show as `.`.
+- **Android Back:** closes whatever is on top (the shortcut editor cancels, Settings closes with OK). In the terminal it asks "Disconnect?"; on the Connect screen it leaves the app.
+- **Holding any −/+ button** (and the hex keypad arrows) repeats it.
+- **Volume keys** change the font size while the terminal is showing; with Settings or another screen open, they change the volume as usual.
+- **Empty Send** sends just the line-end.
+- **Engine indicator:** shown between [Settings] and [Connect]: the sun with the engine on, a D-sub serial port with it off. Tapping it opens Settings.
 - **LCD mirror** (needs the board firmware with serial/BLE mirroring): the box at the top right shows the board's screen.
   - **Size:** it keeps its scale when the board rotates. A landscape picture wider than the screen is reduced to fit.
   - **Roll:** the box is titled MIRROR. `^` / `v` rolls it up or down. Rolled up, nothing is sent. The bottom-left corner resizes it, and the frame takes the board's LED colour.
@@ -142,13 +175,20 @@ adb install -r app/build/outputs/apk/release/MythosUI-0.2.x.apk     # or .../deb
 - **Log messages:** `<<connect:usb:/dev/bus/usb/…>>`, `<<connect:ble:NAME>>`, `<<connect:tcp:HOST:PORT>>` (Raw) or `<<connect:telnet:HOST:PORT>>` (Telnet), and the matching `<<disconnect:…>>`.
   - Settings and history are stored on the phone.
 - **History** (`^` button, Up/Down keys): a repeated line moves to the end instead of being stored twice. The comparison is case-sensitive. A line starting with a space is sent but not remembered.
-- **On connect,** the app silently queries the history length (`NV GET web.hist`, default 50) and the name. The name is the first line of `/sys/uiname.txt`, else `NV GET web.name`, else "wavedemo".
+- **Command-box hint** (firmware 0.8.3+): after connecting, the app sends `<<HINT ON>>`. The board's `<<HINT text>>` lines then set the input box's placeholder; they never appear in the output.
+- **DEC line drawing:** if the board's GFX table is `dec`, its `ESC(0 … ESC(B` line-drawing characters are shown as real box glyphs, in the output and in the hint. Setting `GFX BLE utf8` / `GFX USB utf8` on the board sends Unicode directly instead.
+- **Startup order:** the silent queries go first, one at a time (each reply waited for up to 5 s). Only then come `<<SCR ON>>`, `<<HINT ON>>` and `<<TIME n>>`, so no other reply can be mistaken for a query's.
+- **On connect,** the app silently queries the history length (`NV GET web.hist`, default 50) and the name. The name is the first line of `/sys/uiname.txt`, else `NV GET web.name`, else "MythosUI".
 - **`FILES` (disk mode):** the serial port disappears while the board is a USB drive. The app waits and reconnects when the board reboots.
 - **USB control lines:** DTR and RTS are never touched, because they reset the ESP32-S3.
 
 ## Licence
 
 MIT, see `LICENSE`. The bundled fonts keep their own licences (`app/src/main/assets/fonts/`).
+
+## Changelog
+
+See `CHANGELOG.txt`.
 
 ## Wishlist
 

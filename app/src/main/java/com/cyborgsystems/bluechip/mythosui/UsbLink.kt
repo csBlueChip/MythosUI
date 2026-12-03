@@ -121,6 +121,15 @@ class UsbLink(private val ctx: Context, private val l: Link.Listener) : Link {
         if (want) l.onState("lost", "USB - waiting for the board") else l.onState("idle", "")
     }
 
+    /** a serial line break of ms milliseconds, queued after any pending writes */
+    fun brk(ms: Int) {
+        val p = port ?: return
+        tx.execute {
+            try { p.setBreak(true); Thread.sleep(ms.toLong()); p.setBreak(false) }
+            catch (e: Exception) { Dbg.i { "usb: break failed - $e" }; try { p.setBreak(false) } catch (_: Exception) {} }
+        }
+    }
+
     override fun write(b: ByteArray) {
         val p = port ?: return
         tx.execute { try { p.write(b, 2000) } catch (_: Exception) {} }

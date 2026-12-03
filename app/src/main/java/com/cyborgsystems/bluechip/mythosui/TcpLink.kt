@@ -47,7 +47,7 @@ class TcpLink(private val l: Link.Listener) : Link {
         l.onState("connecting", addr())
         Thread {
             var s: Socket? = null
-            var why = "?"
+            var why: String
             try {
                 s = Socket()
                 s.tcpNoDelay = true
@@ -91,6 +91,10 @@ class TcpLink(private val l: Link.Listener) : Link {
             }
         }
     }
+
+    val telnetMode get() = telnet
+    /** telnet "break": IAC BRK, sent as is (not through the 0xFF doubling) */
+    fun telnetBreak() { if (up && telnet) send(byteArrayOf(0xFF.toByte(), 0xF3.toByte())) }
 
     override fun write(b: ByteArray) {
         if (!up) return

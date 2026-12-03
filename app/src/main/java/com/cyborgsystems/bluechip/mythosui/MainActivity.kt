@@ -22,6 +22,7 @@ import android.os.Bundle
 import android.provider.Settings
 import java.net.Inet4Address
 import android.util.Base64
+import android.view.KeyEvent
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -32,7 +33,9 @@ import org.json.JSONObject
  * bytes. JS -> Kotlin: window.Native.*   Kotlin -> JS: window.WT.*
  */
 class MainActivity : Activity(), Link.Listener {
-    private companion object { const val REQ_LOCATION = 2; const val REQ_NOTIFY = 3 }
+    private companion object { const val REQ_LOCATION = 2; const val REQ_NOTIFY = 3; const val REQ_SAVE = 10; const val REQ_LOAD = 11 }
+    private var pickerOpen = false          // Android's file picker is up: not "leaving the app"
+    private var pendingSave: String? = null
     private var keepAlive = false           // "Telnet KeepAlive" setting
     private var keepScreen = false          // "Keep Screen On" setting
     private var linkUp = false
@@ -106,7 +109,7 @@ class MainActivity : Activity(), Link.Listener {
         super.onStop()
         background = true
         keepTimer()
-        if (!keepAlive && link === tcp && !isChangingConfigurations) tcp.pause()    // clean disconnect
+        if (!keepAlive && link === tcp && !isChangingConfigurations && !pickerOpen) tcp.pause()    // clean disconnect
     }
 
     override fun onStart() {
@@ -125,6 +128,46 @@ class MainActivity : Activity(), Link.Listener {
         if (want) { i.putExtra(KeepService.EXTRA_TEXT, info.ifEmpty { "telnet" }); startForegroundService(i) }
         else stopService(i)
     }
+
+    @Deprecated("Activity result API without AndroidX")
+    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+        super.onActivityResult(code, result, data)
+        if (code != REQ_SAVE && code != REQ_LOAD) return
+        pickerOpen = false
+        val uri = data?.data
+        if (result != RESULT_OK || uri == null) { js("WT.cfgDone(false,${q("cancelled")})"); return }
+        try {
+            if (code == REQ_SAVE) {
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write((pendingSave ?: "").toByteArray(Charsets.UTF_8)) }
+                pendingSave = null
+                js("WT.cfgDone(true,${q("saved")})")
+            } else {
+                val t = contentResolver.openInputStream(uri)!!.use { s ->
+                    val b = s.readBytes()
+                    if (b.size > 1_000_000) throw Exception("file too big")
+                    String(b, Charsets.UTF_8)
+                }
+                js("WT.cfgLoaded(${q(t)})")
+            }
+        } catch (e: Exception) { js("WT.cfgDone(false,${q(e.message ?: "error")})") }
+    }
+
+    /* Back button: the page decides (closes the top screen, asks to disconnect, or exits) */
+    @Deprecated("predictive back is not enabled; onBackPressed still works")
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() { js("WT.back()") }
+
+    /* volume keys: font size while the terminal is showing, volume otherwise */
+    override fun onKeyDown(code: Int, e: KeyEvent): Boolean {
+        if (termVisible && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            js("WT.vol(${if (code == KeyEvent.KEYCODE_VOLUME_UP) 1 else -1})")
+            return true
+        }
+        return super.onKeyDown(code, e)
+    }
+    override fun onKeyUp(code: Int, e: KeyEvent): Boolean =
+        if (termVisible && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) true
+        else super.onKeyUp(code, e)
 
     override fun onDestroy() {
         if (keepRunning) stopService(Intent(this, KeepService::class.java))
@@ -160,7 +203,14 @@ class MainActivity : Activity(), Link.Listener {
         }
         js("WT.state(${q(state)},${q(info)})")
     }
-    override fun onData(b: ByteArray) = split.feed(b)
+    @Volatile private var engine = true     // "Mythos Engine": off = plain serial terminal (no frame extraction)
+    @Volatile private var hex = false        // hex mode (plain terminal): raw bytes to the page
+    @Volatile private var termVisible = true // no screen over the terminal: volume keys change the font
+    override fun onData(b: ByteArray) {
+        if (!engine && hex) js("WT.hex('${Base64.encodeToString(b, Base64.NO_WRAP)}')")
+        else if (engine) split.feed(b)
+        else { val s = utf8.decode(b); if (s.isNotEmpty()) js("WT.rx(${q(s)})") }
+    }
     override fun onError(msg: String) = js("WT.error(${q(msg)})")
     override fun onDevice(addr: String, name: String, rssi: Int, uart: Boolean) =
         js("WT.dev(${q(addr)},${q(name)},$rssi,${if (uart) 1 else 0})")
@@ -204,7 +254,11 @@ class MainActivity : Activity(), Link.Listener {
         val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         j.put("on", wm.isWifiEnabled)
-        val net = cm.allNetworks.firstOrNull { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
+        // the real Wi-Fi network: a VPN (e.g. Rethink) also reports Wi-Fi, but has no gateway of its own
+        val net = cm.allNetworks.firstOrNull {
+            val c = cm.getNetworkCapabilities(it)
+            c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        }
         j.put("conn", net != null)
         if (net != null) cm.getLinkProperties(net)?.let { lp ->
             lp.linkAddresses.firstOrNull { it.address is Inet4Address }?.let { j.put("ip", it.address.hostAddress); j.put("cidr", it.prefixLength) }
@@ -316,9 +370,57 @@ class MainActivity : Activity(), Link.Listener {
             web.postDelayed({ Process.killProcess(Process.myPid()) }, 300)
         }
 
+        @JavascriptInterface fun setEngine(on: Boolean) { if (on != engine) { split.reset(); engine = on } }
+        @JavascriptInterface fun setHex(on: Boolean) { if (!on && hex) utf8.reset(); hex = on }
+        @JavascriptInterface fun setTermVisible(on: Boolean) { termVisible = on }
+        @JavascriptInterface fun setBleFast(on: Boolean) { ble.fast = on }
+
+        /** share the log: written to the cache, offered read-only through LogProvider */
+        @JavascriptInterface fun share(text: String) = runOnUiThread {
+            try {
+                LogProvider.file(cacheDir).writeText(text)
+                val uri = Uri.parse("content://${LogProvider.authority(packageName)}/${LogProvider.NAME}")
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .putExtra(Intent.EXTRA_SUBJECT, "MythosUI log")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                startActivity(Intent.createChooser(send, "Share log"))
+            } catch (e: Exception) { onError("share failed: ${e.message}") }
+        }
+
         @JavascriptInterface fun setKeepScreenOn(on: Boolean) = runOnUiThread { keepScreen = on; screenSync() }
 
         @JavascriptInterface fun disconnect() = runOnUiThread { link?.close() }
         @JavascriptInterface fun write(s: String) { link?.write(s.toByteArray(Charsets.UTF_8)) }
+        /** exact bytes (hex shortcut buttons) */
+        @JavascriptInterface fun writeBytes(b64: String) { link?.write(Base64.decode(b64, Base64.DEFAULT)) }
+
+        /** Special: Brk. Returns what the log shows. */
+        @JavascriptInterface fun sendBreak(ms: Int): String {
+            val l = link
+            return when {
+                l === usb && usb.up -> { usb.brk(ms.coerceIn(1, 99999)); "BRK $ms ms" }
+                l === tcp && tcp.up && tcp.telnetMode -> { tcp.telnetBreak(); "IAC BRK" }
+                else -> "BRK ignored"
+            }
+        }
+
+        /** Back on the Connect screen: leave the app */
+        @JavascriptInterface fun exitApp() = runOnUiThread { finish() }
+
+        /** Save: Android's "Save as" screen; the page's JSON is written to the chosen file */
+        @JavascriptInterface fun saveCfg(text: String, name: String) = runOnUiThread {
+            pendingSave = text
+            pickerOpen = true
+            val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, name)
+            try { startActivityForResult(i, REQ_SAVE) } catch (e: Exception) { pickerOpen = false; js("WT.cfgDone(false,${q("no file picker: ${e.message}")})") }
+        }
+        /** Load: Android's file picker; the file's text goes back to the page */
+        @JavascriptInterface fun loadCfg() = runOnUiThread {
+            pickerOpen = true
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            try { startActivityForResult(i, REQ_LOAD) } catch (e: Exception) { pickerOpen = false; js("WT.cfgDone(false,${q("no file picker: ${e.message}")})") }
+        }
     }
 }

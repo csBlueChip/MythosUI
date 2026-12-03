@@ -88,7 +88,7 @@
 	        box-sizing: border-box; }
 	.srow { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 	.fill { flex: 1; }
-	.k { color: #888; }
+	.k { color: #ddd; }
 	.devs { user-select: none; -webkit-user-select: none; }
 	.devs div { padding: 7px 4px; border-bottom: 1px solid #2a2a2a; }
 	.devs div:active { background: #333; }
@@ -110,8 +110,113 @@
 	.box .seg button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
 	.box .seg button.on { color: #000; background: #DC6E14; border-color: #DC6E14; }
 	#cstat { color: #f96; min-height: 1.35em; }
-	#set, #fgt, #cred { z-index: 11; }
-	#cpd, #dsc { z-index: 12; }
+	#set, #fgt { z-index: 11; }
+	#cred { z-index: 15; }
+	#cpd, #dsc { z-index: 13; }
+	#adv { z-index: 12; }
+	#adv .row label ~ select { height: 28px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; line-height: 26px; }
+	#eng { height: 64px; width: auto; cursor: pointer; display: block; }		/* engine indicator: not a button */
+	#engbox svg { height: 51px; width: auto; display: block; cursor: pointer; fill: none; stroke: #aaa; stroke-width: 1.0;
+	              stroke-linejoin: round; }
+	/* settings: more room between rows; the whole row toggles its switch */
+	/* spacing: settings rows 14 px apart; grouped buttons 8 px; Cancel / OK 24 px; bottom bars 16 px below */
+	#set .row, #adv .row, #sced .row { margin: 14px 0; }
+	#set .row label, #adv .row label, #sced .row label:not(.rb) { align-self: stretch; display: flex; align-items: center; min-height: 32px; }
+	.box > .row.brow:last-child { margin: 16px 0 0; }
+	/* navigation buttons: 32 px whatever the font size; in-row controls: 28 px */
+	.box button { height: 32px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+	.box .row label ~ button, .box .seg button, .box .ipp button, #wen, #wssiden, #bleen { height: 28px; }
+	.box button.tab { height: auto; padding: 8px 4px; }
+	@keyframes rowflash { 0%, 50%, 100% { background: transparent; } 25%, 75% { background: rgba(220, 110, 20, 0.45); } }
+	.row.flash { animation: rowflash 1.2s; border-radius: 4px; }
+	/* plain-terminal toolbar and search row */
+	#tbar, #sbar { position: fixed; left: 0; right: 0; z-index: 4; display: flex; gap: 14px; padding: 3px 6px;
+	               background: #1a1a1a; border-bottom: 1px solid #333; }
+	#tbar { top: 0; }
+	#tbar button, #sbar button { height: 26px; min-width: 34px; padding: 0 6px; font: inherit; font-size: 12px; font-weight: bold;
+	               color: #ddd; background: #333; border: 1px solid #444; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+	#tbar button.on { color: #000; background: #DC6E14; border-color: #DC6E14; }
+	#tbar button:disabled { opacity: 0.35; }
+	#send svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+	label.dis { color: #666; }					/* label of a disabled control */
+	/* shortcut buttons: equal, low, proportional font; row 1 just above the input bar */
+	#scgrid { position: fixed; left: 0; right: 0; z-index: 3; display: flex; flex-direction: column-reverse; gap: 8px;
+	          padding: 8px; background: #161616; border-top: 1px solid #333; }
+	#scgrid.hide, #scghost.hide { display: none; }
+	.scr { display: flex; gap: 8px; }
+	.scb > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.2; }
+	.scb { flex: 1 1 0; min-width: 0; height: 26px; box-sizing: border-box; padding: 0 3px; font: bold 12px sans-serif; text-align: center;
+	       display: flex; align-items: center; justify-content: center; color: #ddd; background: #2a2a2a;
+	       border: 1px solid #444; border-radius: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+	       touch-action: none; user-select: none; -webkit-user-select: none; }
+	.scb.empty { color: #777; }
+	.scb.rpt { border-color: transparent;		/* repeat: a white long-dashed border */
+	           background: linear-gradient(90deg, #fff 60%, transparent 0) 0 0 / 12px 1px repeat-x,
+	                       linear-gradient(90deg, #fff 60%, transparent 0) 0 100% / 12px 1px repeat-x,
+	                       linear-gradient(0deg, #fff 60%, transparent 0) 0 0 / 1px 12px repeat-y,
+	                       linear-gradient(0deg, #fff 60%, transparent 0) 100% 0 / 1px 12px repeat-y, #2a2a2a; }
+	.scb.run { animation: ants 0.6s linear infinite; }	/* running: the dashes march */
+	.scb.run > span { color: #DC6E14; }			/* remaining count */
+	.scb.run.inf { background-color: #DC6E14; }		/* infinite: orange, counting up */
+	.scb.run.inf > span { color: #000; }
+	@keyframes ants { to { background-position: 12px 0, -12px 100%, 0 -12px, 100% 12px, 0 0; } }
+	.scb.drop { outline: 2px solid #DC6E14; }
+	#scghost { position: fixed; z-index: 20; pointer-events: none; opacity: 0.85; }
+	#sced { z-index: 13; } #scio { z-index: 14; }
+	#sced .row label ~ input[type=text], #sced .row label ~ .hexin { flex: 2; min-width: 0; height: 28px; box-sizing: border-box; }
+	.spin { width: 5em; text-align: center; height: 28px; box-sizing: border-box; }
+	#adv .row label ~ button, #sced .row label ~ button, #adv .row label ~ input, #sced .row label ~ select, #adv .row label ~ select {
+		height: 28px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+	/* Text | Hex: like the Name box; the selected side has a white outline */
+	.box .tseg button { height: 28px; padding: 0 10px; }
+	.box .tseg button + button { border-left: 0; }
+	.box .tseg button.on { color: #000; background: #DC6E14; border-color: #DC6E14; }
+	#sebv { width: 4.5em; }
+	label.rb { flex: none !important; min-width: 0; display: flex; align-items: center; gap: 4px; }
+	.hexin { padding: 3px 6px; background: #333; border: 1px solid #444; border-radius: 4px; color: #6f6; overflow-x: auto; white-space: nowrap; }
+	.hexin.act { border-color: #fff; }			/* keypad open */
+	/* hex keypad: floating just under the hex box */
+	#hexkp { position: fixed; z-index: 16; display: grid; grid-template-columns: repeat(5, 40px); gap: 5px; padding: 6px;
+	         background: #1a1a1a; border: 1px solid #DC6E14; border-radius: 6px; box-shadow: 0 4px 14px #000; }
+	#hexkp.hide { display: none; }
+	#hexkp button { height: 34px; padding: 0; font: bold 15px sans-serif; display: flex; align-items: center; justify-content: center; line-height: 1; color: #ddd; background: #333; border: 1px solid #444;
+	                border-radius: 4px; touch-action: manipulation; }
+	#hexkp button[data-k=del], #hexkp button[data-k=ins] { font-size: 12px; }
+	#hexkp button[data-k=left], #hexkp button[data-k=right] { font-size: 18px; padding-bottom: 3px; }
+	#hexkp button[data-k=del], #hexkp button[data-k=ins], #hexkp button[data-k=left], #hexkp button[data-k=right] { color: #DC6E14; }
+	.hexin { cursor: text; font-family: "Cascadia Mono", "DejaVu Sans Mono", monospace; }
+	.hexin .hn { padding: 0 0.5px; }
+	.hexin .hg { color: #555; }					/* the ghost 00: never saved */
+	.hexin .hc { background: #DC6E14; color: #000; border-radius: 2px; }	/* the cursor (overwrite) */
+	.hexin .hs { display: inline-block; width: 0.5em; }
+	/* greyed numbers in disabled fields */
+	.box input:disabled, .box select:disabled { color: #666; }
+	.box button:disabled { color: #666; }
+	#scio .sio { gap: 8px; justify-content: center; margin: 8px 0; }
+	#scio .sio button { padding: 0 10px; }
+	#sciot { min-width: 3.5em; }
+	#tbar .tdiv { width: 1px; align-self: stretch; margin: 2px 0; background: #555; }
+	.tpop { position: fixed; z-index: 6; padding: 8px 10px; background: #1a1a1a; border: 1px solid #DC6E14; border-radius: 4px;
+	        box-shadow: 0 4px 12px #000; font-size: 13px; }
+	.tpop.hide { display: none; }
+	.tpop .tpb { display: flex; justify-content: flex-end; gap: 24px; margin-top: 8px; }
+	.tpop button { padding: 3px 10px; font: inherit; color: #000; background: #DC6E14; border: 0; border-radius: 4px; }
+	#tbar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+	#sq { flex: 1; min-width: 0; height: 26px; box-sizing: border-box; padding: 0 6px; font: inherit; color: #eee; background: #000;
+	      border: 1px solid #444; border-radius: 4px; }
+	#log mark { background: #6a4a10; color: inherit; }
+	#log mark.cur { background: #DC6E14; color: #000; }
+	#log .ts { display: none; color: #777; }
+	body.tson #log .ts { display: inline; }
+	/* hex width: a tight popover under FF */
+	#hexpop { position: fixed; z-index: 6; display: flex; align-items: center; gap: 4px; padding: 3px;
+	          background: #1a1a1a; border: 1px solid #DC6E14; border-radius: 4px; box-shadow: 0 4px 12px #000; }
+	#hexpop.hide { display: none; }
+	#hexpop button { width: 28px; height: 26px; padding: 0; font: inherit; color: #ddd; background: #333; border: 1px solid #444; border-radius: 4px; }
+	#hwv { min-width: 2.2em; text-align: center; }
+	#rlist { position: fixed; z-index: 14; max-height: 40vh; overflow-y: auto; background: #1a1a1a;
+	         border: 1px solid #DC6E14; border-radius: 4px; box-shadow: 0 4px 12px #000; }
+	#rlist div { white-space: nowrap; padding-right: 12px; }
 	#dscmsg { margin-bottom: 4px; overflow-wrap: anywhere; }
 	.box button.red { color: #fff; background: #E0242F; border-color: #E0242F; }
 	.box button.green { color: #fff; background: #2E9E4F; border-color: #2E9E4F; }
@@ -129,6 +234,17 @@
 </style>
 </head>
 <body>
+<div id="tbar" class="hide">
+	<button id="tsearch" title="search"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5"/></svg></button>
+	<button id="tshare" title="share the log"><svg viewBox="0 0 16 16"><circle cx="12.5" cy="3.5" r="2"/><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="12.5" r="2"/><path d="M5.3 7.1l5.4-2.7M5.3 8.9l5.4 2.7"/></svg></button>
+	<button id="tclear" title="clear the log"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/></svg></button>
+	<span class="tdiv"></span>
+	<button id="tclock" title="timestamps"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l3 2"/></svg></button>
+	<button id="toff" title="hex offset (long press: N: counting / 0: per block)">N:</button>
+	<button id="thex" title="hex (long press: width)">FF</button>
+	<button id="tasc" title="hex text column"><svg viewBox="0 0 16 16"><path d="M3.2 14L8 2.2 12.8 14M5.2 9.6h5.6M1.6 14h3.2M11.2 14h3.2"/></svg></button>
+</div>
+<div id="sbar" class="hide"><input id="sq" type="text" placeholder="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="sprev">&#8593;</button><button id="snext">&#8595;</button></div>
 <div id="out"><div id="log"></div></div>
 <div id="hlist"></div>
 <div id="mir"><div id="mbar"><span id="mrot">MIRROR</span>
@@ -155,20 +271,23 @@
 	</div>
 	<div id="m-wifi" class="mbox">
 		<div class="wg">
-			<span class="k">Status</span><span class="v"><span id="wst"></span><span class="fill"></span><button id="wen" class="hide">Enable</button></span>
-			<span class="k won">SSID</span><span class="v won"><span id="wssid"></span><button id="wssiden" class="hide">Enable</button></span>
+			<span class="k">Status</span><span class="v"><span id="wst"></span><span class="fill"></span><button id="wen" class="pri hide">Enable</button></span>
+			<span class="k won">SSID</span><span class="v won"><span id="wssid"></span><button id="wssiden" class="pri hide">Enable</button></span>
 			<span class="k won">Gateway</span><span class="v won" id="wgw"></span>
 			<span class="k won">IP:Port</span><span class="v won ipp">
 				<input id="thost" type="text" placeholder="IP" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 				<button id="trec" title="recent">&#9662;</button><span>:</span>
 				<input id="tport" type="number" min="1" max="65535" value="23"></span>
 			<span class="k won">Protocol</span><span class="v won"><span class="seg"><button id="traw">Raw</button><button id="ttel">Telnet</button></span></span>
+			<span class="k won">KeepAlive</span><span class="v won"><span class="sw"><input id="stka" type="checkbox"><i></i></span></span>
 		</div>
-		<div id="rlist" class="devs hide"></div>
 	</div>
 	<div id="cstat"></div>
-	<div class="row brow"><button id="cset" class="pri">Settings</button><span class="fill"></span><button id="cgo" class="green">Connect</button></div>
+	<div class="row brow"><button id="cset" class="pri">Settings</button><span class="fill"></span>
+		<span id="engbox" title="Settings"></span><span class="fill"></span><button id="cgo" class="green">Connect</button></div>
 </div></div>
+
+<div id="rlist" class="devs hide"></div>
 
 <div id="fgt" class="ovl"><div class="box">
 	<div id="fgtmsg"></div>
@@ -185,10 +304,49 @@
 	<div class="row brow dlg"><span class="fill"></span><button id="cpdno" class="pri">Cancel</button><button id="cpdyes" class="pri">OK</button></div>
 </div></div>
 
+<div id="clrpop" class="tpop hide"><div>clear scrollback?</div><div class="tpb"><button id="clrno" class="pri">Cancel</button><button id="clryes" class="pri">OK</button></div></div>
+<div id="hexpop" class="hide"><button id="hwm">-</button><span id="hwv"></span><button id="hwp">+</button></div>
+
+<div id="sced" class="ovl"><div class="box">
+	<h3>Shortcut Button</h3>
+	<div class="row"><label for="sen">Name</label><input id="sen" type="text" maxlength="24" autocomplete="off" spellcheck="false"></div>
+	<div class="row"><label>Type</label>
+		<span class="seg tseg"><button id="tsx">Text</button><button id="thx">Hex</button><button id="tbx">Special</button></span></div>
+	<div id="setext">
+		<div class="row"><label for="sexs">Text</label><input id="sexs" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+		<div class="row"><label for="sexe">Line-end</label><select id="sexe">
+			<option value="def">Default</option><option value="ins">Insert</option><option value="none">None</option>
+			<option value="lf">LF</option><option value="cr">CR</option><option value="crlf">CR LF</option></select></div>
+	</div>
+	<div id="sehex">
+		<div class="row"><label>Hex</label><div id="sehs" class="hexin"></div></div>
+		<div class="row"><label for="sehe">Line-end</label><select id="sehe">
+			<option value="none">None</option><option value="lf">LF</option><option value="cr">CR</option><option value="crlf">CR LF</option></select></div>
+	</div>
+	<div id="sespc">
+		<div class="row"><label for="sesp">Special</label><select id="sesp"><option value="brk">Brk</option></select>
+			<button id="sebm">-</button><input id="sebv" class="spin" type="number" min="1" max="99999" title="break length (ms)"><button id="sebp">+</button></div>
+		<div class="row"><label for="sespe">Line-end</label><select id="sespe" disabled><option>None</option></select></div>
+	</div>
+	<div class="row"><label for="serp">Repeat</label><span class="sw"><input id="serp" type="checkbox"><i></i></span></div>
+	<div class="row"><label>Count</label><button id="secm">-</button><input id="secv" class="spin" type="number" min="0" max="99999"><button id="secp">+</button></div>
+	<div class="row"><label>Delay (ms)</label><button id="sedm">-</button><input id="sedv" class="spin" type="number" min="0" max="99999"><button id="sedp">+</button></div>
+	<div class="row brow"><button id="seclr" class="red">Clear</button><span class="fill"></span>
+		<div class="dlg row brow" style="margin:0"><button id="seno" class="pri">Cancel</button><button id="seok" class="pri">OK</button></div></div>
+</div></div>
+
+<div id="hexkp" class="hide"><button data-k="ins">ins</button><button data-k="D">D</button><button data-k="E">E</button><button data-k="F">F</button><button data-k="del">del</button><span></span><button data-k="A">A</button><button data-k="B">B</button><button data-k="C">C</button><span></span><button data-k="left">&#8592;</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="right">&#8594;</button><span></span><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><span></span><button data-k="0">0</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><span></span></div>
+
+<div id="scio" class="ovl"><div class="box">
+	<div class="row sio"><span id="sciot"></span></div>
+	<div class="row sio"><button id="scioB" class="pri">Buttons</button><button id="scioS" class="pri">Settings</button><button id="scioA" class="pri">All</button></div>
+	<div class="row sio" style="justify-content: flex-start"><button id="scio0" class="pri">Cancel</button></div>
+</div></div>
+
 <div id="cred" class="ovl"><div class="box"><pre id="credtxt"></pre></div></div>
 
 <div id="set" class="ovl"><div class="box">
-	<h3 id="stitle">Settings</h3>
+	<div class="ctop"><h3 id="stitle">Settings</h3><button id="sinfo" class="ib" title="credits">i</button></div>
 	<div class="row"><label for="sfont">Font</label>
 		<select id="sfont">
 			<option value="cascadia">Cascadia Mono</option>
@@ -207,16 +365,29 @@
 			<option value="1.35">1.35 (text)</option>
 			<option value="1.5">1.5</option>
 		</select></div>
+	<div class="row"><label for="seng">Mythos Engine</label>
+		<span class="sw"><input id="seng" type="checkbox"><i></i></span></div>
 	<div class="row"><label for="smu">LCD Mirror USB</label>
 		<span class="sw"><input id="smu" type="checkbox"><i></i></span></div>
 	<div class="row"><label for="smb">LCD Mirror BLE</label>
 		<span class="sw"><input id="smb" type="checkbox"><i></i></span></div>
-	<div class="row"><label for="smt">LCD Mirror telnet</label>
+	<div class="row"><label for="smt">LCD Mirror Telnet</label>
 		<span class="sw"><input id="smt" type="checkbox"><i></i></span></div>
-	<div class="row"><label for="stka">Telnet KeepAlive</label>
-		<span class="sw"><input id="stka" type="checkbox"><i></i></span></div>
+	<div class="row"><label for="stime">Send Local Time</label>
+		<span class="sw"><input id="stime" type="checkbox"><i></i></span></div>
 	<div class="row"><label for="skso">Keep Screen On</label>
 		<span class="sw"><input id="skso" type="checkbox"><i></i></span></div>
+	<div class="row brow">
+		<button id="sdisc" class="red" disabled>Disconnect</button>
+		<span class="fill"></span>
+		<button id="sadv" class="pri">Advanced</button>
+		<span class="fill"></span>
+		<button id="sclose" class="pri">OK</button>
+	</div>
+</div></div>
+
+<div id="adv" class="ovl"><div class="box">
+	<h3>Settings - Advanced</h3>
 	<div class="row"><label for="scr">Received Line-end</label>
 		<select id="scr">
 			<option value="lf">LF</option>
@@ -229,11 +400,19 @@
 			<option value="cr">CR</option>
 			<option value="crlf">CR LF</option>
 		</select></div>
-	<div class="row brow" style="margin-bottom: 8px"><button id="sperm" class="red">Clear Permissions</button></div>
+	<div class="row"><label for="sfast">High-Speed BLE</label>
+		<span class="sw"><input id="sfast" type="checkbox"><i></i></span></div>
+	<div class="row"><label for="scon">Shortcut Buttons</label>
+		<span class="sw"><input id="scon" type="checkbox"><i></i></span></div>
+	<div class="row"><label>Shortcut Rows</label>
+		<button id="scrm">-</button><input id="scrv" class="spin" type="number" min="1" max="9" readonly><button id="scrp">+</button></div>
+	<div class="row"><label>Shortcut Cols</label>
+		<button id="sccm">-</button><input id="sccv" class="spin" type="number" min="4" max="9" readonly><button id="sccp">+</button></div>
+	<div class="row"><label>Config Backup</label><button id="scsave" class="pri">Save</button><button id="scload" class="pri">Load</button></div>
 	<div class="row brow">
-		<button id="sdisc" class="red" disabled>Disconnect</button>
+		<button id="sperm" class="red">Clear Permissions</button>
 		<span class="fill"></span>
-		<button id="sclose" class="pri">OK</button>
+		<button id="aclose" class="pri">OK</button>
 	</div>
 </div></div>
 
@@ -248,11 +427,13 @@
 	<tr><td class="k">Esc</td><td>close this list</td></tr>
 </table></div></div>
 
+<div id="scgrid" class="hide"></div>
+<div id="scghost" class="hide"></div>
 <div id="bar">
 	<button id="hbtn" title="history">^</button>
 	<input id="in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
 	       maxlength="200" placeholder="not connected">
-	<button id="send" disabled>Send</button>
+	<button id="send" disabled title="send"><svg viewBox="0 0 16 16"><path d="M13.5 3v5.5a1.5 1.5 0 0 1-1.5 1.5H3M6.5 6.5L3 10l3.5 3.5"/></svg></button>
 	<button id="sbtn" title="settings">&#9881;</button>
 </div>
 <script>
@@ -268,7 +449,7 @@
 
 	/* ---------- settings (localStorage) ---------- */
 	var CKEY = "wtcfg";
-	var cfg = { font: "cascadia", size: 14, lh: "1.35", cr: "lf", eol: "lf", mirUsb: "1", mirBle: "0", mirTcp: "1", tka: "0", kso: "0" };
+	var cfg = { font: "cascadia", size: 14, lh: "1.35", cr: "lf", eol: "lf", mirUsb: "1", mirBle: "0", mirTcp: "1", tka: "0", kso: "0", eng: "1", stime: "1", fast: "1", ts: "0", hexw: 16, hexoff: "1", hexmode: "N", hexasc: "1" };
 	try { var c0 = JSON.parse(localStorage.getItem(CKEY)); if (c0) for (var k in cfg) if (k in c0) cfg[k] = c0[k]; } catch (e) {}
 	var TKEY = "wttcp", tcpCfg = { host: "", port: 23, telnet: false };	/* Raw by default */
 	try { var t0 = JSON.parse(localStorage.getItem(TKEY)); if (t0) tcpCfg = { host: t0.host || "", port: t0.port || 23, telnet: t0.telnet === true }; } catch (e) {}
@@ -289,10 +470,34 @@
 		$("sfont").value = cfg.font; $("csize").value = cfg.size; $("slh").value = cfg.lh; $("smu").checked = cfg.mirUsb === "1"; $("smb").checked = cfg.mirBle === "1";
 		$("stka").checked = cfg.tka === "1";
 		$("skso").checked = cfg.kso === "1";
-		$("smt").checked = cfg.mirTcp === "1"; $("smt").disabled = tcpCfg.telnet;	/* Telnet mode: frames would break */ $("scr").value = cfg.cr; $("seol").value = cfg.eol;
+		$("smt").checked = cfg.mirTcp === "1"; $("scr").value = cfg.cr; $("seol").value = cfg.eol;
+		$("seng").checked = cfg.eng === "1"; $("stime").checked = cfg.stime === "1"; $("sfast").checked = cfg.fast === "1";
+		document.body.classList.toggle("tson", cfg.ts === "1"); $("tclock").classList.toggle("on", cfg.ts === "1");
+		$("toff").textContent = cfg.hexmode === "0" ? "0:" : "N:"; $("toff").classList.toggle("on", cfg.hexoff === "1");
+		$("tasc").classList.toggle("on", cfg.hexasc === "1");
+		engUi();
+		greyLabels();
 		fitBar();
 	}
 	function setCfg(k, v) { cfg[k] = v; applyCfg(); saveCfg(); }
+	function engOn() { return cfg.eng === "1"; }
+	/* Mythos Engine off: mirror and Send Time greyed; telnet mirror also greyed in Telnet mode */
+	function engUi() {
+		var off = !engOn();
+		$("smu").disabled = off; $("smb").disabled = off; $("stime").disabled = off;
+		$("smt").disabled = off || tcpCfg.telnet;		/* Telnet mode: frames would break */
+		$("tbar").classList.toggle("hide", !off);		/* plain-terminal toolbar */
+		if (!off) { searchClose(); hexSet(false); }
+		fitBar();
+		var box = $("engbox");				/* indicator: the sun, or a D-sub 9 serial port */
+		box.innerHTML = off
+			? '<svg viewBox="0 0 34 24" aria-label="plain serial terminal"><path d="M7 5h20q4 0 3.1 3.6l-1.7 6.8q-0.9 3.6 -4.4 3.6h-14q-3.5 0 -4.4 -3.6l-1.7 -6.8q-0.9 -3.6 3.1 -3.6z"/>' +
+			  '<circle cx="9" cy="9.5" r="0.5"/><circle cx="13" cy="9.5" r="0.5"/><circle cx="17" cy="9.5" r="0.5"/>' +
+			  '<circle cx="21" cy="9.5" r="0.5"/><circle cx="25" cy="9.5" r="0.5"/>' +
+			  '<circle cx="11" cy="14.5" r="0.5"/><circle cx="15" cy="14.5" r="0.5"/><circle cx="19" cy="14.5" r="0.5"/>' +
+			  '<circle cx="23" cy="14.5" r="0.5"/></svg>'
+			: '<img id="eng" src="engine-sun.png" alt="Mythos Engine on">';
+	}
 	$("sfont").onchange = function () { setCfg("font", this.value); };
 	$("csize").onchange = function () { setCfg("size", this.value); };
 	$("sminus").onclick = function () { setCfg("size", cfg.size - 1); };
@@ -315,12 +520,36 @@
 
 	/* ---------- reply box ---------- */
 	function pageEnd() { return document.scrollingElement.scrollHeight; }
-	function add(text, cls) {
-		var atEnd = window.innerHeight + window.scrollY >= pageEnd() - 4;
+	/* every received line gets a timestamp span (shown when timestamps are on) */
+	var rxLS = true;					/* the next received text starts a line */
+	function tsSpan() {
+		var d = new Date(), p = function (n, w) { n = String(n); while (n.length < w) n = "0" + n; return n; };
+		var e = document.createElement("span");
+		e.className = "ts";
+		e.textContent = p(d.getHours(), 2) + ":" + p(d.getMinutes(), 2) + ":" + p(d.getSeconds(), 2) + "." + p(d.getMilliseconds(), 3) + " ";
+		return e;
+	}
+	function piece(text, cls) {
 		var span = document.createElement("span");
 		if (cls) span.className = cls;
 		span.textContent = text;
 		log.appendChild(span);
+	}
+	function add(text, cls, stamp) {			/* stamp: received text */
+		var atEnd = window.innerHeight + window.scrollY >= pageEnd() - 4;
+		if (stamp) {
+			var parts = text.split("\n");
+			parts.forEach(function (p, i) {
+				var last = i === parts.length - 1, t = p + (last ? "" : "\n");
+				if (!t) return;
+				if (rxLS) log.appendChild(tsSpan());
+				piece(t, cls);
+				rxLS = !last;
+			});
+		} else {
+			piece(text, cls);
+			if (text.charAt(text.length - 1) === "\n") rxLS = true;
+		}
 		if (atEnd) window.scrollTo(0, pageEnd());	/* follow new output only if already at the end */
 	}
 	/* ANSI colour: SGR 0 30-37 39 40-47 49 90-97 100-107 and ESC[K (built-in palette) */
@@ -332,6 +561,7 @@
 		var ink = "", paper = "", line = [], el = false, elPaper = "";
 		function span(s) {
 			if (!s) return;
+			if (rxLS) { line.push(tsSpan()); rxLS = false; }	/* timestamp at the start of a received line */
 			var e = document.createElement("span");
 			e.textContent = s;
 			if (ink || PAL.id) e.style.color = ink || PAL.id;
@@ -350,6 +580,7 @@
 				line.forEach(function (e) { log.appendChild(e); });
 				if (nl) log.appendChild(document.createTextNode("\n"));
 			}
+			if (nl || el) rxLS = true;
 			line = []; el = false; elPaper = "";
 		}
 		function text(s) {
@@ -383,21 +614,35 @@
 	/* one message from the board: its last line green if it starts with OK,
 	 * red if with ERR (command status); earlier lines are never coloured */
 	function addMsg(t) {
+		if (!engOn()) { if (t.indexOf("\x1b") >= 0) ansiAdd(t); else add(t, "", true); return; }	/* no OK / ERR colouring */
 		if (t.indexOf("\x1b") >= 0) { ansiAdd(t); return; }
 		var body = t.replace(/\n$/, ""), i = body.lastIndexOf("\n");
 		var last = body.slice(i + 1), m = /^(OK|ERR)\b/.exec(last);
-		if (!m) { add(t); return; }
-		if (i >= 0) add(t.slice(0, i + 1));
-		add(t.slice(i + 1), m[1] === "OK" ? "ok" : "err");
+		if (!m) { add(t, "", true); return; }
+		if (i >= 0) add(t.slice(0, i + 1), "", true);
+		add(t.slice(i + 1), m[1] === "OK" ? "ok" : "err", true);
 	}
 	/* Pad for the fixed bar, and keep the page 2 px taller than the window so it can always scroll */
 	function toEnd() { window.scrollTo(0, pageEnd()); }
 	function fitBar() {
-		document.body.style.paddingBottom = bar.offsetHeight + "px";
+		var tb = $("tbar"), sb = $("sbar"), top = 0;
+		if (!tb.classList.contains("hide")) top = tb.offsetHeight;
+		sb.style.top = top + "px";
+		if (!sb.classList.contains("hide")) top += sb.offsetHeight;
+		document.body.style.paddingTop = top + "px";
+		var g = $("scgrid"), gh = g.classList.contains("hide") ? 0 : g.offsetHeight;
+		g.style.bottom = bar.offsetHeight + "px";		/* shortcut rows sit just above the input bar */
+		document.body.style.paddingBottom = (bar.offsetHeight + gh) + "px";
 		out.style.boxSizing = "border-box";
-		out.style.minHeight = (window.innerHeight - bar.offsetHeight + 2) + "px";
+		out.style.minHeight = (window.innerHeight - bar.offsetHeight - gh + 2) + "px";
 	}
+	/* keyboard closed (the window grew back): the command box lets go of its focus, so nothing
+	 * else (a shortcut button, scrolling) can bring the keyboard back; tap the box to type */
+	var lastH = window.innerHeight;
 	window.addEventListener("resize", function () {
+		var h = window.innerHeight;
+		if (h - lastH > 80 && document.activeElement === inp) inp.blur();
+		lastH = h;
 		fitBar();
 		if (document.activeElement === inp) toEnd();	/* the keyboard opened: keep the last line in view */
 	});
@@ -410,7 +655,27 @@
 	 * (unsolicited output, e.g. PRINT). */
 	var IDLE_MS = 80;
 	var rxBuf = "", pend = [], crHold = "", idleT = null;
-	function rxReset() { rxBuf = ""; pend = []; crHold = ""; clearTimeout(idleT); }
+	function rxReset() { rxBuf = ""; pend = []; crHold = ""; decOn = false; decHold = ""; clearTimeout(idleT); }
+	/* DEC line drawing (board GFX table "dec"): between ESC(0 and ESC(B these map to box
+	 * glyphs; the ESC( sequences are removed; any other ESC(x also ends line drawing.
+	 * State is per received stream (a sequence may be split across chunks). */
+	var DEC = { l: "\u250C", w: "\u252C", k: "\u2510", t: "\u251C", n: "\u253C", u: "\u2524",
+	            m: "\u2514", v: "\u2534", j: "\u2518", q: "\u2500", x: "\u2502", a: "\u2592" };
+	var decOn = false, decHold = "";
+	function rxDec(s) {
+		s = decHold + s; decHold = "";
+		var out = "", i = 0;
+		while (i < s.length) {
+			var c = s.charAt(i);
+			if (c === "\x1b") {
+				if (i + 1 >= s.length || (s.charAt(i + 1) === "(" && i + 2 >= s.length)) { decHold = s.slice(i); break; }	/* rest in the next chunk */
+				if (s.charAt(i + 1) === "(") { decOn = s.charAt(i + 2) === "0"; i += 3; continue; }
+			}
+			out += decOn && DEC.hasOwnProperty(c) ? DEC[c] : c;
+			i++;
+		}
+		return out;
+	}
 	/* Received line end: the sequence that ends a line (normalised to \n).
 	 * Stray CR / LF that are not the line end are dropped. */
 	function rxEol(s) {
@@ -423,7 +688,7 @@
 		return s.replace(/\r/g, "");		/* lf */
 	}
 	function rx(s) {
-		s = rxEol(s);
+		s = rxEol(rxDec(s));
 		rxBuf += s;
 		var i;
 		while ((i = rxBuf.indexOf("\n")) >= 0) {
@@ -436,7 +701,10 @@
 	}
 	function onLine(line) {
 		var body = line.replace(/\n$/, "");
+		if (!engOn()) { pend.push(line); return; }	/* plain terminal: everything shown as received */
 		var ev = /^<</.test(body);		/* event line: never part of a reply */
+		var hint = /^<<HINT(?: (.*))?>>$/.exec(body);
+		if (hint) { setHint(hint[1] || ""); return; }	/* command-box hint (firmware 0.8.3+), not shown */
 		var led = /^<<LED (\d+),(\d+),(\d+)>>$/.exec(body);
 		if (led) { mirLed(led); return; }	/* mirror frame colour, not shown */
 		if (cap && !ev) { capLine(body); return; }
@@ -455,8 +723,12 @@
 	function query(cmd, cb) { capQ.push({ cmd: cmd, cb: cb }); if (!cap) nextQuery(); }
 	function nextQuery() {
 		var q = capQ.shift();
-		if (!q || state !== "connected") { cap = null; capQ = []; return; }
-		cap = { lines: [], cb: q.cb, timer: setTimeout(function () { capDone(null); }, 1500) };
+		if (!q || state !== "connected") {
+			cap = null; capQ = [];
+			if (mirHold && state === "connected") afterQueries();	/* queries answered: now the rest */
+			return;
+		}
+		cap = { lines: [], cb: q.cb, timer: setTimeout(function () { capDone(null); }, 5000) };
 		N.write(q.cmd + EOL[cfg.eol]);
 	}
 	function capLine(body) {
@@ -479,13 +751,30 @@
 			var n = parseInt(v, 10);
 			if (n > 0) { histMax = n; saveHist(); pos = hist.length; }
 		});
-		/* name: first line of /sys/uiname.txt, else NV web.name (empty by default), else "wavedemo" */
+		/* name: first line of /sys/uiname.txt, else NV web.name (empty by default), else "MythosUI" */
 		query("FCAT /sys/uiname.txt", function (f) {
 			if (f) return setName(f);
-			query("NV GET web.name", function (v) { setName(v || "wavedemo"); });
+			query("NV GET web.name", function (v) { setName(v || "MythosUI"); });
 		});
 	}
 
+	/* Mythos Engine: what is sent on connect (or when the engine is switched on) */
+	/* Queries first, one at a time; only when all are answered the lines that the board may
+	 * answer itself (OK / ERR on older firmware), so no reply can be mistaken for a query's. */
+	var mirHold = false;
+	function startup() {
+		mirHold = true;
+		loadNv();
+	}
+	function afterQueries() {
+		mirHold = false;
+		mirShow();				/* <<SCR ON>> if the mirror is on and rolled down */
+		N.write("<<HINT ON>>" + EOL[cfg.eol]);	/* command-box hint (firmware 0.8.3+) */
+		if (cfg.stime === "1") {		/* clock sync (firmware 0.8.4+): local time in seconds since 1970 */
+			var t = Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
+			N.write("<<TIME " + t + ">>" + EOL[cfg.eol]);
+		}
+	}
 	function setName(n) {
 		document.title = n;
 		$("stitle").textContent = "Settings - " + n;
@@ -517,9 +806,11 @@
 	var ns = { usb: false, bt: "none", wifi: {} };		/* last Native.status() */
 
 	function showConn(on) { conn.classList.toggle("on", on); if (on) { setMode(mode); poll(); } }
+	var hintText = "";				/* from <<HINT text>>; "" = default */
+	function setHint(t) { hintText = t; if (state === "connected") inp.placeholder = t || "command"; }
 	function setConnected(on) {
 		btn.disabled = !on;
-		inp.placeholder = on ? "command" : state === "lost" ? "disconnected - reconnecting..." : "not connected";
+		inp.placeholder = on ? (hintText || "command") : state === "lost" ? "disconnected - reconnecting..." : "not connected";
 	}
 	function busy() { return state === "connecting" || state === "lost"; }
 	function canGo() {
@@ -639,7 +930,7 @@
 	/* ---------- WiFi: IP:Port, recent list, protocol ---------- */
 	function tcpProto() {				/* Raw / Telnet only: never touches the typed IP:Port */
 		$("traw").classList.toggle("on", !tcpCfg.telnet); $("ttel").classList.toggle("on", tcpCfg.telnet);
-		$("smt").disabled = tcpCfg.telnet;
+		engUi();
 	}
 	function tcpShow() { $("thost").value = tcpCfg.host; $("tport").value = tcpCfg.port; tcpProto(); }
 	function tcpSave() { store(TKEY, tcpCfg); }
@@ -658,6 +949,8 @@
 			d.onclick = function () { $("thost").value = r.host; $("tport").value = r.port; el.classList.add("hide"); setBtns(); };
 			el.appendChild(d);
 		});
+		var r = $("thost").getBoundingClientRect(), t = $("trec").getBoundingClientRect();
+		el.style.left = r.left + "px"; el.style.top = (r.bottom + 2) + "px"; el.style.minWidth = (t.right - r.left) + "px";
 		el.classList.remove("hide");
 	};
 	conn.addEventListener("click", function () { $("rlist").classList.add("hide"); });
@@ -695,14 +988,20 @@
 	}
 
 	/* ---------- credits (i) ---------- */
-	$("cinfo").onclick = function () {
+	$("cinfo").onclick = $("sinfo").onclick = function () {
 		$("credtxt").textContent = "version: " + (N ? N.version() : "?") +
-			"\nSlopagent: Claude\nSloptroller: BlueChip\nSlopability: MIT Licence";
+			"\nSlopbot: Claude/Opus_5.5m\nSloptroller: BlueChip\nSlopability: MIT Licence";
 		$("cred").classList.add("on");
 	};
 	$("cred").onclick = function () { $("cred").classList.remove("on"); };
 
+	var WT_hex = null, WT_cfgLoaded = null, WT_cfgDone = null, WT_back = null;
 	var WT = window.WT = {};
+	WT.hex = function (b64) { if (WT_hex) WT_hex(b64); };
+	WT.back = function () { if (WT_back) WT_back(); };
+	WT.cfgLoaded = function (t) { if (WT_cfgLoaded) WT_cfgLoaded(t); };
+	WT.cfgDone = function (ok, m) { if (WT_cfgDone) WT_cfgDone(ok, m); };
+	WT.vol = function (d) { setCfg("size", cfg.size + d); };
 	WT.state = function (st, info) {
 		state = st;
 		if (st === "connected") {
@@ -712,20 +1011,24 @@
 			remember(info);
 			add("<<connect:" + cur + ">>\n", "sys");
 			wasUp = true;
+			hintText = "";				/* each session sends its own hint */
 			rxReset();
 			setConnected(true);
-			loadNv();
-			mirSync();				/* a new link starts with the mirror off */
+			mirHold = engOn();			/* mirror waits for the startup queries */
+			mirSync();				/* a new link starts with the mirror off (sends nothing if the engine is off) */
+			if (engOn()) startup(); else setName("MythosUI");
 		} else if (st === "connecting") {
 			setConnected(false);
 			cstat.textContent = "connecting: " + info;
 		} else if (st === "lost") {
+			scStopAll();
 			setConnected(false);
 			if (cap) capDone(null);
 			if (wasUp) add("<<disconnect:" + cur + ">>\n", "sys");	/* once, not per retry */
 			else cstat.textContent = info;
 			wasUp = false;
 		} else {					/* idle: user disconnect or failure */
+			scStopAll();
 			setConnected(false);
 			if (cap) capDone(null);
 			if (wasUp) add("<<disconnect:" + cur + ">>\n", "sys");
@@ -752,7 +1055,32 @@
 	};
 	$("cset").onclick = function () { $("set").classList.add("on"); };
 	$("sbtn").onclick = function (e) { e.stopPropagation(); hideList(); $("set").classList.add("on"); };
-	$("sclose").onclick = function () { $("set").classList.remove("on"); inp.focus(); };
+	$("sclose").onclick = function () {
+		$("set").classList.remove("on");
+		if (!conn.classList.contains("on")) inp.focus();	/* only when back at the terminal */
+	};
+	$("sadv").onclick = function () { $("adv").classList.add("on"); };
+	$("aclose").onclick = function () { $("adv").classList.remove("on"); };
+	$("engbox").onclick = function () {
+		$("set").classList.add("on");
+		var r = $("seng").closest(".row");
+		r.classList.remove("flash"); void r.offsetWidth; r.classList.add("flash");	/* restart the animation */
+		setTimeout(function () { r.classList.remove("flash"); }, 1300);
+	};
+	$("stime").onchange = function () { setCfg("stime", this.checked ? "1" : "0"); };
+	$("seng").onchange = function () {
+		var on = this.checked, was = mOnSent;
+		setCfg("eng", on ? "1" : "0");
+		N.setEngine(on);
+		if (state !== "connected") return;
+		if (on) startup();			/* engine switched on mid-session: run the startup now */
+		else {					/* off: stop what the engine had asked for, then stay silent */
+			if (was) N.write("<<SCR OFF>>" + EOL[cfg.eol]);
+			mOnSent = false;
+			N.write("<<HINT OFF>>" + EOL[cfg.eol]);
+			setHint(""); setName("MythosUI"); mirShow();
+		}
+	};
 	$("sdisc").onclick = function () {		/* confirm first */
 		$("dscmsg").textContent = "Disconnect from " + (state === "connected" ? cur : "the board") + "?";
 		$("dsc").classList.add("on");
@@ -770,18 +1098,514 @@
 	$("cpdno").onclick = function () { $("cpd").classList.remove("on"); };
 	$("cpdyes").onclick = function () { $("cpd").classList.remove("on"); N.clearPerms(); };
 
+
+	/* ---------- plain-terminal toolbar ---------- */
+	var hits = [], hitI = -1, findT = null;
+	function unmark() {
+		Array.prototype.forEach.call(log.querySelectorAll("mark"), function (m) { m.replaceWith(document.createTextNode(m.textContent)); });
+		log.normalize(); hits = []; hitI = -1;
+	}
+	function find(q) {					/* case-insensitive, all matches marked */
+		unmark();
+		if (!q) return;
+		var re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), w = document.createTreeWalker(log, NodeFilter.SHOW_TEXT), nodes = [];
+		while (w.nextNode()) nodes.push(w.currentNode);
+		var tson = document.body.classList.contains("tson");
+		nodes.forEach(function (n) {
+			if (!tson && n.parentNode.classList && n.parentNode.classList.contains("ts")) return;
+			var t = n.nodeValue, m, last = 0, frag = null;
+			re.lastIndex = 0;
+			while ((m = re.exec(t)) !== null) {
+				if (!frag) frag = document.createDocumentFragment();
+				frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+				var mk = document.createElement("mark"); mk.textContent = m[0];
+				frag.appendChild(mk); hits.push(mk);
+				last = re.lastIndex;
+			}
+			if (frag) { frag.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(frag, n); }
+		});
+		hitGo(hits.length - 1);				/* start at the newest */
+	}
+	function hitGo(i) {
+		if (!hits.length) return;
+		if (hitI >= 0 && hits[hitI]) hits[hitI].classList.remove("cur");
+		hitI = (i + hits.length) % hits.length;
+		hits[hitI].classList.add("cur");
+		hits[hitI].scrollIntoView({ block: "center" });
+	}
+	function searchClose() { $("sbar").classList.add("hide"); $("tsearch").classList.remove("on"); unmark(); fitBar(); }
+	$("tsearch").onclick = function () {
+		if (!$("sbar").classList.contains("hide")) { searchClose(); return; }
+		$("sbar").classList.remove("hide"); this.classList.add("on"); fitBar();
+		$("sq").focus(); if ($("sq").value) find($("sq").value);
+	};
+	$("sq").oninput = function () { var v = this.value; clearTimeout(findT); findT = setTimeout(function () { find(v); }, 200); };
+	$("sq").onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); hitGo(hitI - 1); } };
+	$("sprev").onclick = function () { hitGo(hitI - 1); };	/* ^ older */
+	$("snext").onclick = function () { hitGo(hitI + 1); };	/* v newer */
+	$("tclock").onclick = function () { setCfg("ts", cfg.ts === "1" ? "0" : "1"); };
+	$("tshare").onclick = function () {			/* the whole log, as shown */
+		var c = log.cloneNode(true);
+		if (!document.body.classList.contains("tson")) Array.prototype.forEach.call(c.querySelectorAll(".ts"), function (e) { e.remove(); });
+		N.share(c.textContent);
+	};
+	function popUnder(pop, btn) {				/* a small popover just below a toolbar button */
+		var r = btn.getBoundingClientRect();
+		pop.classList.remove("hide");
+		pop.style.top = (r.bottom + 4) + "px";
+		pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + "px";
+	}
+	$("tclear").onclick = function (e) { e.stopPropagation(); popUnder($("clrpop"), this); };
+	$("clrno").onclick = function () { $("clrpop").classList.add("hide"); };
+	$("clryes").onclick = function () {
+		$("clrpop").classList.add("hide");
+		unmark(); log.textContent = ""; rxLS = true; hexRow = []; hexOff = 0; blockOff = 0; fitBar();
+	};
+	$("clrpop").addEventListener("click", function (e) { e.stopPropagation(); });
+	$("toff").onclick = function () { if (!this.lp) setCfg("hexoff", cfg.hexoff === "1" ? "0" : "1"); };	/* offset column on / off */
+	longPress($("toff"), function () { setCfg("hexmode", cfg.hexmode === "0" ? "N" : "0"); });	/* N: counting / 0: per block */
+	$("tasc").onclick = function () { setCfg("hexasc", cfg.hexasc === "1" ? "0" : "1"); };	/* text column on / off */
+
+	/* hex mode: raw bytes received while it is on; offset / hex / text in bright magenta / green / cyan */
+	var hexOn = false, hexRow = [], hexOff = 0, hexT = null, blockOff = 0, newBlock = true;
+	function hexSet(on) {
+		if (!!on === !!hexOn) return;			/* (also safe before the toolbar is set up) */
+		if (!on) hexFlush();
+		hexOn = on; hexOff = 0; hexRow = []; blockOff = 0; newBlock = true;
+		$("thex").classList.toggle("on", on);
+		$("toff").disabled = $("tasc").disabled = !on;	/* offset / text only matter in hex mode */
+		if (N) N.setHex(on);
+	}
+	function hexLine(bytes) {
+		var w = cfg.hexw, atEnd = window.innerHeight + window.scrollY >= pageEnd() - 4;
+		if (!rxLS) log.appendChild(document.createTextNode("\n"));	/* a hex row always starts a line */
+		log.appendChild(tsSpan());
+		function seg(t, c) { var e = document.createElement("span"); e.textContent = t; e.style.color = c; log.appendChild(e); }
+		if (cfg.hexoff === "1") {			/* N: keeps counting; 0: restarts for each block */
+			var o = cfg.hexmode === "0" ? blockOff : hexOff;
+			var off = (o & 0xffff).toString(16); while (off.length < 4) off = "0" + off;	/* 4 digits, wraps */
+			seg(off + " ", "#f6f");
+		}
+		var hx = bytes.map(function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join(" ");
+		if (cfg.hexasc === "1") {
+			while (hx.length < w * 3 - 1) hx += " ";
+			seg(hx + " ", "#6f6");
+			var run = "", col = "";			/* text: 0-31 as the character 64 higher, bright red */
+			bytes.forEach(function (b) {
+				var c = b < 32 ? "#f66" : "#6ff", ch = b < 32 ? String.fromCharCode(b + 64) : b < 127 ? String.fromCharCode(b) : ".";
+				if (c !== col && run) { seg(run, col); run = ""; }
+				col = c; run += ch;
+			});
+			if (run) seg(run, col);
+		} else seg(hx, "#6f6");
+		log.appendChild(document.createTextNode("\n"));
+		hexOff += bytes.length; blockOff += bytes.length; rxLS = true;
+		if (atEnd) window.scrollTo(0, pageEnd());
+	}
+	function hexFlush() { clearTimeout(hexT); if (hexRow.length) { hexLine(hexRow); hexRow = []; } }
+	WT_hex = function (b64) {
+		var bin = atob(b64), w = cfg.hexw;
+		if (newBlock) { blockOff = 0; newBlock = false; }	/* a block = one burst of received data */
+		for (var i = 0; i < bin.length; i++) hexRow.push(bin.charCodeAt(i));
+		while (hexRow.length >= w) hexLine(hexRow.splice(0, w));
+		clearTimeout(hexT);
+		hexT = setTimeout(function () { hexFlush(); newBlock = true; }, IDLE_MS);	/* quiet: short row out, block ends */
+	};
+	$("thex").onclick = function (e) { if (this.lp) { e.stopPropagation(); return; } hexSet(!hexOn); };
+	var pop = $("hexpop");
+	longPress($("thex"), function () {			/* width popover just below FF */
+		var r = $("thex").getBoundingClientRect();
+		$("hwv").textContent = cfg.hexw;
+		pop.classList.remove("hide");
+		pop.style.top = (r.bottom + 4) + "px";
+		pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + "px";
+	});
+	function hexWidth(d) {					/* applies at once */
+		hexFlush();
+		setCfg("hexw", Math.max(1, Math.min(64, cfg.hexw + d)));
+		$("hwv").textContent = cfg.hexw;
+	}
+	$("hwm").onclick = function () { hexWidth(-1); };
+	$("hwp").onclick = function () { hexWidth(1); };
+	pop.addEventListener("click", function (e) { e.stopPropagation(); });
+	document.addEventListener("click", function () { pop.classList.add("hide"); $("clrpop").classList.add("hide"); });	/* tap elsewhere closes them */
+	$("sfast").onchange = function () { setCfg("fast", this.checked ? "1" : "0"); N.setBleFast(this.checked); };
+
+	/* volume keys change the font, only while no screen covers the terminal */
+	var termVis = null;
+	function visSync() {
+		var v = !document.querySelector(".ovl.on");
+		if (v !== termVis) { termVis = v; if (N) N.setTermVisible(v); }
+	}
+	var visObs = new MutationObserver(visSync);
+	Array.prototype.forEach.call(document.querySelectorAll(".ovl"), function (o) { visObs.observe(o, { attributes: true, attributeFilter: ["class"] }); });
+
+
+	/* ---------- shortcut buttons ---------- */
+	var SKEY = "wtsc", NB = 81, LEB = { none: [], lf: [10], cr: [13], crlf: [13, 10] };
+	function scBlank() { return { n: "", t: "text", s: "", e: "def", h: "", he: "none", r: false, c: 0, d: 100, sp: "brk", bl: 250 }; }
+	function scNorm(o) {					/* only known fields, right types (also for loaded files) */
+		var d = scBlank();
+		if (o && typeof o === "object") for (var k in d) if (k in o && typeof o[k] === typeof d[k]) d[k] = o[k];
+		if (d.t !== "hex" && d.t !== "spc") d.t = "text";
+		if (d.sp !== "brk") d.sp = "brk";
+		d.bl = Math.max(1, Math.min(99999, Math.floor(d.bl) || 250));
+		if (d.t === "spc") d.r = false;			/* Special: never repeats */
+		if (["def", "ins", "none", "lf", "cr", "crlf"].indexOf(d.e) < 0) d.e = "def";
+		if (!LEB.hasOwnProperty(d.he)) d.he = "none";
+		d.h = (d.h.toUpperCase().match(/[0-9A-F]{2}/g) || []).join(" ");
+		d.n = d.n.slice(0, 24);
+		d.c = Math.max(0, Math.min(99999, Math.floor(d.c) || 0));
+		d.d = Math.max(0, Math.min(99999, Math.floor(d.d) || 0));
+		return d;
+	}
+	function scLoadAll(o) {
+		var r = { on: false, rows: 2, cols: 6, b: [] };
+		if (o && typeof o === "object") {
+			r.on = o.on === true;
+			r.rows = Math.max(1, Math.min(9, Math.floor(o.rows) || 2));
+			r.cols = Math.max(4, Math.min(9, Math.floor(o.cols) || 6));
+		}
+		for (var i = 0; i < NB; i++) r.b[i] = scNorm(o && Array.isArray(o.b) ? o.b[i] : null);
+		return r;
+	}
+	var sc = scLoadAll(load(SKEY, null));
+	function scSave() { store(SKEY, sc); }
+	function scEmpty(o) { return o.t === "text" ? o.s === "" : o.t === "hex" ? o.h === "" : false; }
+	var runs = {};						/* slot -> running repeat */
+	function scDraw() {
+		var g = $("scgrid");
+		g.textContent = "";
+		g.classList.toggle("hide", !sc.on);
+		if (sc.on) for (var r = 0; r < sc.rows; r++) {	/* row 1 first: column-reverse puts it at the bottom */
+			var row = document.createElement("div");
+			row.className = "scr";
+			for (var c = 0; c < sc.cols; c++) {
+				var i = r * 9 + c, o = sc.b[i], e = document.createElement("div"), empty = scEmpty(o);
+				e.className = "scb" + (empty ? " empty" : "") + (o.r && !empty ? " rpt" : "") + (runs[i] ? " run" + (runs[i].inf ? " inf" : "") : "");
+				var lb = document.createElement("span");
+				lb.textContent = runs[i] ? String(runs[i].inf ? runs[i].sent : runs[i].left)	/* running: count down / up */
+					: empty ? "?" : (o.n || (o.t === "text" ? o.s : o.t === "hex" ? o.h : "Brk"));
+				e.appendChild(lb);
+				e.dataset.i = i;
+				scGesture(e);
+				row.appendChild(e);
+			}
+			g.appendChild(row);
+		}
+		fitBar();
+	}
+	/* tap: send; hold and release: edit; hold and drag: swap with the button it is dropped on */
+	function scGesture(e) {
+		var t = null, held = false, drag = false, moved = false, x0 = 0, y0 = 0, over = null, ghost = $("scghost");
+		function reset() { clearTimeout(t); e.classList.remove("drop"); if (over) over.classList.remove("drop"); over = null; ghost.className = "hide"; }
+		e.onpointerdown = function (ev) {
+			ev.preventDefault();
+			e.setPointerCapture(ev.pointerId);
+			x0 = ev.clientX; y0 = ev.clientY; held = drag = moved = false;
+			t = setTimeout(function () { held = true; e.classList.add("drop"); }, 500);
+		};
+		e.onpointermove = function (ev) {
+			var d = Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0);
+			if (!held) { if (d > 12) { moved = true; clearTimeout(t); } return; }
+			if (!drag && d > 8) {
+				drag = true;
+				ghost.className = e.className; ghost.innerHTML = e.innerHTML;
+				ghost.style.width = e.offsetWidth + "px";
+			}
+			if (!drag) return;
+			ghost.style.left = (ev.clientX - e.offsetWidth / 2) + "px";
+			ghost.style.top = (ev.clientY - 40) + "px";
+			var tg = scNearest(ev.clientX, ev.clientY, e);	/* the nearest other button, if near the grid */
+			if (over && over !== tg) over.classList.remove("drop");
+			over = tg;
+			if (over) over.classList.add("drop");
+		};
+		e.onpointerup = function () {
+			var i = +e.dataset.i, to = over ? +over.dataset.i : -1;
+			reset();
+			if (drag) { if (to >= 0) scSwap(i, to); }
+			else if (held) scEdit(i);
+			else if (!moved) scTap(i);
+		};
+		e.onpointercancel = reset;
+	}
+	function scNearest(x, y, self) {
+		var g = $("scgrid").getBoundingClientRect(), m = 24;	/* finger must be over the grid, or close to it */
+		if (x < g.left - m || x > g.right + m || y < g.top - m || y > g.bottom + m) return null;
+		var best = null, bd = 1e9;
+		Array.prototype.forEach.call(document.querySelectorAll("#scgrid .scb"), function (b) {
+			if (b === self) return;
+			var r = b.getBoundingClientRect(), dx = x - (r.left + r.right) / 2, dy = (y - (r.top + r.bottom) / 2) * 1.5;	/* rows are close: weight y */
+			var d = dx * dx + dy * dy;
+			if (d < bd) { bd = d; best = b; }
+		});
+		return best;
+	}
+	function scSwap(a, b) {
+		scStop(a); scStop(b);
+		var x = sc.b[a]; sc.b[a] = sc.b[b]; sc.b[b] = x;
+		scSave(); scDraw();
+	}
+	function hx2(b) { return (b < 16 ? "0" : "") + b.toString(16).toUpperCase(); }
+	function scSend(o) {
+		log.appendChild(tsSpan());
+		if (o.t === "spc") {				/* Brk: a line break (USB) / IAC BRK (Telnet) / ignored */
+			add("$ [" + N.sendBreak(o.bl) + "]\n", "cmd");
+		} else if (o.t === "text") {
+			add("$ " + o.s + "\n", "cmd");
+			N.write(o.s + (o.e === "def" ? EOL[cfg.eol] : o.e === "none" ? "" : EOL[o.e]));
+		} else {
+			var bytes = (o.h.match(/[0-9A-F]{2}/g) || []).map(function (h) { return parseInt(h, 16); }).concat(LEB[o.he]);
+			add("$ [" + bytes.map(hx2).join(" ") + "]\n", "cmd");
+			N.writeBytes(btoa(String.fromCharCode.apply(null, bytes)));	/* exact bytes */
+		}
+		toEnd();
+	}
+	function scTap(i) {
+		var o = sc.b[i];
+		if (scEmpty(o)) return;
+		if (runs[i]) { scStop(i); return; }		/* running: a tap stops it */
+		if (o.t === "text" && o.e === "ins") {		/* Insert: into the input box at the cursor, not sent */
+			var a = inp.selectionStart || 0, b = inp.selectionEnd || 0;
+			inp.setRangeText(o.s, a, b, "end"); inp.focus();
+			return;
+		}
+		if (state !== "connected") return;
+		scSend(o);
+		if (!o.r || o.c === 1) return;
+		var run = runs[i] = { inf: !o.c, left: o.c ? o.c - 1 : 0, sent: 1, timer: null };	/* inf: Count 0 = forever */
+		run.timer = setInterval(function () {
+			if (state !== "connected") { scStop(i); return; }
+			scSend(o);
+			run.sent++;
+			if (!run.inf && --run.left <= 0) { scStop(i); return; }
+			scLabel(i);
+		}, Math.max(5, o.d));
+		scDraw();
+	}
+	function scLabel(i) {					/* update a running button's number in place (keeps any touch going) */
+		var e = document.querySelector('.scb[data-i="' + i + '"] > span'), r = runs[i];
+		if (e && r) e.textContent = String(r.inf ? r.sent : r.left);
+	}
+	function scStop(i) { if (runs[i]) { clearInterval(runs[i].timer); delete runs[i]; scDraw(); } }
+	function scStopAll() { Object.keys(runs).forEach(function (i) { scStop(+i); }); }
+
+	/* ---------- shortcut editor ---------- */
+	/* hex editor, always overwrite: hb = bytes, hc = cursor (digit index); a grey 00 follows the
+	 * last byte and is never saved; typing on it makes it a real byte */
+	var edI = -1, hb = [], hc = 0, HMAX = 128;
+	function hexDigit(i) { var b = i >> 1 < hb.length ? hb[i >> 1] : 0; return ((i & 1 ? b : b >> 4) & 15).toString(16).toUpperCase(); }
+	function edShowHex() {
+		var el = $("sehs"); el.textContent = "";
+		var editing = !$("hexkp").classList.contains("hide");
+		var n = Math.min(hb.length, HMAX - 1) + ((editing && hc >= 2 * hb.length) ? 1 : 0);	/* ghost only under the cursor */
+		for (var i = 0; i < n * 2; i++) {
+			if (i && !(i & 1)) { var sp = document.createElement("span"); sp.className = "hs"; el.appendChild(sp); }
+			var d = document.createElement("span");
+			d.className = "hn" + ((i >> 1) >= hb.length ? " hg" : "") + (editing && i === hc ? " hc" : "");
+			d.textContent = hexDigit(i); d.dataset.n = i;
+			el.appendChild(d);
+		}
+		var c = el.querySelector(".hc"); if (c) c.scrollIntoView({ block: "nearest", inline: "nearest" });
+	}
+	function hexMax() { return Math.min(2 * hb.length, 2 * (HMAX - 1)); }	/* the ghost's first digit */
+	function hexKey(k) {
+		var bi = hc >> 1;
+		if (k === "left") hc = Math.max(0, hc - 1);
+		else if (k === "right") hc = Math.min(hexMax(), hc + 1);
+		else if (k === "del") { if (bi < hb.length) { hb.splice(bi, 1); hc = 2 * bi; } }
+		else if (k === "ins") { if (hb.length < HMAX) { hb.splice(bi, 0, 0); hc = 2 * bi; } }
+		else {
+			var v = parseInt(k, 16);
+			if (bi >= hb.length) { if (hb.length >= HMAX) return; hb.push(0); }	/* the ghost becomes real */
+			hb[bi] = hc & 1 ? (hb[bi] & 0xf0) | v : (v << 4) | (hb[bi] & 15);
+			hc = Math.min(hc + 1, 2 * HMAX - 1);
+		}
+		edShowHex();
+	}
+	var kp = $("hexkp");
+	function kpPlace() {				/* just under the hex box, wherever it is now */
+		if (kp.classList.contains("hide")) return;
+		var r = $("sehs").getBoundingClientRect();
+		kp.style.top = (r.bottom + 4) + "px";
+		kp.style.left = Math.max(4, Math.min(r.left, window.innerWidth - kp.offsetWidth - 4)) + "px";
+	}
+	function kpOpen() {
+		var a = document.activeElement;
+		if (a && a !== document.body && a.blur) a.blur();	/* closes the on-screen keyboard */
+		kp.classList.remove("hide");
+		$("sehs").classList.add("act");
+		kpPlace();
+		setTimeout(kpPlace, 150); setTimeout(kpPlace, 400);	/* again once the window has stopped moving */
+	}
+	window.addEventListener("resize", kpPlace);
+	function kpClose() { if (kp.classList.contains("hide")) return; kp.classList.add("hide"); $("sehs").classList.remove("act"); edShowHex(); }	/* hides cursor and ghost */
+	$("sehs").addEventListener("click", function (e) {
+		e.stopPropagation();
+		var d = e.target.closest ? e.target.closest(".hn") : null;
+		if (d) hc = Math.min(+d.dataset.n, hexMax());	/* tap a digit: the cursor goes there */
+		kpOpen(); edShowHex();
+	});
+	kp.addEventListener("click", function (e) { e.stopPropagation(); });
+	document.addEventListener("click", kpClose);		/* tap outside: the keypad closes */
+	Array.prototype.forEach.call(kp.querySelectorAll("button"), function (b) { b.onclick = function () { hexKey(b.dataset.k); }; });
+	var edT = "text";					/* text | hex | spc */
+	function scEdUi() {
+		var spc = edT === "spc";
+		if (spc) $("serp").checked = false;		/* Special: Repeat forced off */
+		var rp = $("serp").checked;
+		$("tsx").classList.toggle("on", edT === "text"); $("thx").classList.toggle("on", edT === "hex"); $("tbx").classList.toggle("on", spc);
+		$("setext").classList.toggle("hide", edT !== "text"); $("sehex").classList.toggle("hide", edT !== "hex"); $("sespc").classList.toggle("hide", !spc);
+		$("serp").disabled = spc;
+		["secm", "secv", "secp", "sedm", "sedv", "sedp"].forEach(function (id) { $(id).disabled = !rp; });
+		greyLabels();
+	}
+	function edType(t) { edT = t; if (t !== "hex") kpClose(); scEdUi(); }
+	function edFill(o) {
+		$("sen").value = o.n; edT = o.t; $("sesp").value = o.sp; $("sebv").value = o.bl;
+		$("sexs").value = o.s; $("sexe").value = o.e; $("sehe").value = o.he;
+		hb = (o.h.match(/[0-9A-F]{2}/gi) || []).map(function (h) { return parseInt(h, 16); }); hc = 2 * hb.length; edShowHex();
+		$("serp").checked = o.r; $("secv").value = o.c; $("sedv").value = o.d;
+		scEdUi();
+	}
+	function scEdit(i) { edI = i; edFill(sc.b[i]); $("sced").classList.add("on"); }
+	$("serp").onchange = scEdUi;
+	$("tsx").onclick = function () { edType("text"); };
+	$("thx").onclick = function () { edType("hex"); };
+	$("tbx").onclick = function () { edType("spc"); };
+	function num(id, lo, hi) { return Math.max(lo, Math.min(hi, parseInt($(id).value, 10) || 0)); }
+	$("secm").onclick = function () { $("secv").value = Math.max(0, num("secv", 0, 99999) - 1); };
+	$("secp").onclick = function () { $("secv").value = Math.min(99999, num("secv", 0, 99999) + 1); };
+	$("sedm").onclick = function () { var v = num("sedv", 0, 99999); $("sedv").value = Math.max(0, v % 10 ? v - v % 10 : v - 10); };	/* off-step: round down first */
+	$("sedp").onclick = function () { var v = num("sedv", 0, 99999); $("sedv").value = Math.min(99990, v % 10 ? v - v % 10 + 10 : v + 10); };	/* off-step: round up first */
+	$("seclr").onclick = function () { edFill(scBlank()); };	/* the form only; OK keeps it */
+	$("seno").onclick = function () { kpClose(); $("sced").classList.remove("on"); };
+	$("sebm").onclick = function () { var v = num("sebv", 1, 99999); $("sebv").value = Math.max(10, v % 10 ? v - v % 10 : v - 10); };
+	$("sebp").onclick = function () { var v = num("sebv", 1, 99999); $("sebv").value = Math.min(99990, v % 10 ? v - v % 10 + 10 : v + 10); };
+	$("seok").onclick = function () {
+		scStop(edI); kpClose();
+		sc.b[edI] = scNorm({ n: $("sen").value, t: edT, s: $("sexs").value, e: $("sexe").value, sp: $("sesp").value, bl: num("sebv", 1, 99999),
+			h: hb.map(function (b) { return (b < 16 ? "0" : "") + b.toString(16).toUpperCase(); }).join(" "), he: $("sehe").value, r: $("serp").checked,
+			c: num("secv", 0, 99999), d: num("sedv", 0, 99999) });
+		scSave(); scDraw();
+		$("sced").classList.remove("on");
+	};
+
+	/* ---------- Advanced: shortcut switch, grid size, Save / Load ---------- */
+	function scAdvUi() {
+		$("scon").checked = sc.on; $("scrv").value = sc.rows; $("sccv").value = sc.cols;
+		["scrm", "scrv", "scrp", "sccm", "sccv", "sccp"].forEach(function (id) { $(id).disabled = !sc.on; });
+		greyLabels();
+	}
+	function scSet(k, v) { sc[k] = v; scSave(); scAdvUi(); scDraw(); }
+	$("scon").onchange = function () { if (!this.checked) scStopAll(); scSet("on", this.checked); };
+	$("scrm").onclick = function () { scSet("rows", Math.max(1, sc.rows - 1)); };
+	$("scrp").onclick = function () { scSet("rows", Math.min(9, sc.rows + 1)); };
+	$("sccm").onclick = function () { scSet("cols", Math.max(4, sc.cols - 1)); };
+	$("sccp").onclick = function () { scSet("cols", Math.min(9, sc.cols + 1)); };
+	var ioMode = "", ioPart = "";
+	function scIo(mode) {
+		ioMode = mode;
+		$("sciot").textContent = (mode === "save" ? "Save" : "Load") + " Config";
+		$("scio").classList.add("on");
+	}
+	$("scsave").onclick = function () { scIo("save"); };
+	$("scload").onclick = function () { scIo("load"); };
+	$("scio0").onclick = function () { $("scio").classList.remove("on"); };
+	function ioGo(part) {					/* B = buttons, S = settings, A = both */
+		$("scio").classList.remove("on");
+		ioPart = part;
+		if (ioMode === "load") { N.loadCfg(); return; }
+		var o = { format: "mythosui-config", version: 1, app: N.version() };
+		if (part !== "S") o.buttons = sc;
+		if (part !== "B") o.settings = cfg;
+		N.saveCfg(JSON.stringify(o, null, 2) + "\n", part === "B" ? "mythosui-buttons.cfg" : part === "S" ? "mythosui-settings.cfg" : "mythosui.cfg");
+	}
+	$("scioB").onclick = function () { ioGo("B"); };
+	$("scioS").onclick = function () { ioGo("S"); };
+	$("scioA").onclick = function () { ioGo("A"); };
+	function syncNative() {
+		N.setEngine(engOn()); N.setKeepScreenOn(cfg.kso === "1"); N.setBleFast(cfg.fast === "1"); N.setKeepAlive(cfg.tka === "1", false);
+		mirShow();
+	}
+	WT_cfgLoaded = function (text) {			/* the file is data: only known keys are taken */
+		var o, got = [];
+		try { o = JSON.parse(text); } catch (e) { add("[config: not a MythosUI config file]\n", "sys"); return; }
+		if (!o || o.format !== "mythosui-config") { add("[config: not a MythosUI config file]\n", "sys"); return; }
+		if (ioPart !== "S") {
+			if (o.buttons) { scStopAll(); sc = scLoadAll(o.buttons); scSave(); scAdvUi(); scDraw(); got.push("buttons"); }
+			else got.push("no buttons in this file");
+		}
+		if (ioPart !== "B") {
+			if (o.settings && typeof o.settings === "object") {
+				for (var k in cfg) if (k in o.settings && typeof o.settings[k] === typeof cfg[k]) cfg[k] = o.settings[k];
+				saveCfg(); applyCfg(); syncNative(); got.push("settings");
+			} else got.push("no settings in this file");
+		}
+		add("[config loaded: " + got.join(", ") + "]\n", "sys");
+	};
+	WT_cfgDone = function (ok, msg) { add("[config " + (ok ? "saved" : msg) + "]\n", "sys"); };
+
+	/* hold a -/+ (or arrow) button: repeats after 0.4 s, about 12 a second */
+	function autoRepeat(b) {
+		var t = null, iv = null, fired = false;
+		function stop() { clearTimeout(t); clearInterval(iv); t = iv = null; }
+		b.addEventListener("pointerdown", function () {
+			fired = false; stop();
+			t = setTimeout(function () { iv = setInterval(function () { if (b.disabled) { stop(); return; } fired = true; b.onclick && b.onclick(); }, 80); }, 400);
+		});
+		["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { b.addEventListener(ev, stop); });
+		b.addEventListener("click", function (e) { if (fired) { fired = false; e.stopImmediatePropagation(); } }, true);	/* no extra step on release */
+	}
+	["sminus", "splus", "scrm", "scrp", "sccm", "sccp", "secm", "secp", "sedm", "sedp", "sebm", "sebp", "hwm", "hwp"].forEach(function (id) { autoRepeat($(id)); });
+	Array.prototype.forEach.call(kp.querySelectorAll('button[data-k="left"], button[data-k="right"]'), autoRepeat);
+
+	/* Android Back: acts on whatever is on top */
+	WT_back = function () {
+		function on(id) { return $(id).classList.contains("on"); }
+		function shown(id) { return !$(id).classList.contains("hide"); }
+		if (shown("hexkp")) { kpClose(); return; }
+		if (shown("hexpop")) { $("hexpop").classList.add("hide"); return; }
+		if (shown("clrpop")) { $("clrpop").classList.add("hide"); return; }
+		if (shown("rlist")) { $("rlist").classList.add("hide"); return; }
+		if (on("cred")) { $("cred").classList.remove("on"); return; }
+		if (on("scio")) { $("scio0").click(); return; }
+		if (on("dsc")) { $("dscno").click(); return; }
+		if (on("cpd")) { $("cpdno").click(); return; }
+		if (on("fgt")) { $("fgtno").click(); return; }
+		if (on("sced")) { $("seno").click(); return; }
+		if (on("adv")) { $("aclose").click(); return; }
+		if (on("set")) { $("sclose").click(); return; }
+		if (on("keys")) { $("keys").classList.remove("on"); return; }
+		if (on("conn")) { N.exitApp(); return; }
+		if (shown("sbar")) { searchClose(); return; }
+		if (state !== "idle") { $("sdisc").onclick(); return; }	/* terminal: ask to disconnect */
+		N.exitApp();
+	};
+
+	/* a label goes grey when every control in its row is disabled */
+	function greyLabels() {
+		Array.prototype.forEach.call(document.querySelectorAll("#set .row, #adv .row, #sced .row"), function (r) {
+			var l = r.querySelector("label:not(.rb)"), ctl = r.querySelectorAll("input, select, button");
+			if (!l || !ctl.length) return;
+			l.classList.toggle("dis", Array.prototype.every.call(ctl, function (c) { return c.disabled; }));
+		});
+	}
+
 	/* ---------- input ---------- */
 	function send() {
 		var line = inp.value;
-		if (line.trim() === "") return;
 		if (state !== "connected") {
 			add("[not connected]\n", "sys");
 			toEnd();
 			return;
 		}
-		add("$ " + line + "\n", "cmd");
+		log.appendChild(tsSpan());				/* sent lines are timestamped too */
+		add((line === "" ? "$" : "$ " + line) + "\n", "cmd");	/* empty: just the line-end */
 		toEnd();
 		N.write(line + EOL[cfg.eol]);
+		if (line === "") return;
 		if (line.charAt(0) !== " ") {		/* leading space: sent, not remembered */
 			var dup = hist.indexOf(line);		/* exact (case-sensitive) duplicate: drop the old entry */
 			if (dup >= 0) hist.splice(dup, 1);
@@ -831,7 +1655,7 @@
 			};
 			hlist.appendChild(e);
 		});
-		hlist.style.bottom = bar.offsetHeight + "px";
+		hlist.style.bottom = (bar.offsetHeight + ($("scgrid").classList.contains("hide") ? 0 : $("scgrid").offsetHeight)) + "px";
 		hlist.style.display = "block";
 		hlist.scrollTop = hlist.scrollHeight;
 	}
@@ -857,10 +1681,12 @@
 	function mirSave() { try { localStorage.setItem(MKEY, JSON.stringify(mst)); } catch (e) { } }
 	function mirKind() { return cur.split(":")[0]; }		/* "usb" / "ble" of the current (last) link */
 	function mirOn() {				/* telnet mode never: the board does not double 0xFF in frames */
+		if (!engOn()) return false;
 		var k = mirKind();
 		return k === "usb" ? cfg.mirUsb === "1" : k === "ble" ? cfg.mirBle === "1" : k === "tcp" ? cfg.mirTcp === "1" : false;
 	}
 	function mirSend(on) {
+		if (on && mirHold) return;
 		if (state === "connected" && on !== mOnSent) { N.write((on ? "<<SCR ON>>" : "<<SCR OFF>>") + EOL[cfg.eol]); mOnSent = on; }
 	}
 	function mirSync() {
@@ -945,7 +1771,12 @@
 	showConn(true);
 	if (!N) { cstat.textContent = "no native bridge (not running in the app)"; return; }
 	N.setKeepAlive(cfg.tka === "1", false);
+	N.setEngine(engOn());
+	N.setBleFast(cfg.fast === "1");
 	N.setKeepScreenOn(cfg.kso === "1");
+	$("toff").disabled = $("tasc").disabled = true;		/* hex is off at start */
+	scAdvUi(); scDraw(); greyLabels();
+	visSync();
 	N.ready();
 })();
 </script>

@@ -39,6 +39,7 @@ class BleLink(private val ctx: Context, private val l: Link.Listener) : Link {
     private var busy = false
     private var addr: String? = null
     private var name = ""
+    @Volatile var fast = true               // "High-Speed BLE": high-priority interval + 2M PHY
     private var want = false
     override var up = false
         private set
@@ -133,6 +134,11 @@ class BleLink(private val ctx: Context, private val l: Link.Listener) : Link {
         override fun onMtuChanged(g: BluetoothGatt, m: Int, status: Int) = main.post {
             if (g != gatt) return@post
             mtu = if (status == BluetoothGatt.GATT_SUCCESS) m else 23
+            if (fast) {                                     // 2-4x throughput, more battery
+                g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
+                g.setPreferredPhy(BluetoothDevice.PHY_LE_2M_MASK, BluetoothDevice.PHY_LE_2M_MASK, BluetoothDevice.PHY_OPTION_NO_PREFERRED)
+                Dbg.i { "ble:$name: high speed requested" }
+            }
             g.discoverServices()
         }.let {}
 

@@ -1,0 +1,109 @@
+MythosUI - changelog (newest first)
+===================================
+
+0.9.04
+- Fix: tapping a shortcut button no longer reopens a closed keyboard. When the keyboard
+  closes, the command box lets go of its focus. Insert buttons still open it.
+
+0.9.03
+- Navigation buttons (OK, Cancel, Connect, Clear, Disconnect, Settings, Advanced, and the
+  Save / Load dialog) fixed at 32 px, whatever the font size; in-row controls stay 28 px.
+- Save / Load dialog titled "Save Config" / "Load Config".
+
+0.9.02
+- Running repeat buttons show their remaining count in orange; infinite repeats turn
+  orange and count up.
+- Fix: closing Settings over the Connect screen no longer focuses the command box.
+- Consistent spacing in dialogs and settings: rows 14 px, grouped buttons 8 px,
+  Cancel / OK 24 px, bottom bars 16 px below, buttons 28 px high. Shortcut editor
+  rows now match Settings.
+- Compiler warning removed (TcpLink).
+
+0.9.01
+- Shortcut buttons: type Text | Hex | Special (active one orange). Special: Brk with a
+  length in ms (default 250): a real line break on USB, IAC BRK in Telnet mode, ignored
+  on BLE / Raw TCP; logged [BRK n ms] / [IAC BRK] / [BRK ignored]. No line-end, no repeat.
+- Android Back: closes the top screen (editor = Cancel, Settings = OK), asks to disconnect
+  from the terminal, exits from the Connect screen.
+- Hex box looks like the text boxes; white border while the keypad is open.
+- Wishlist: Quick commands and Special keys removed (now Shortcut Buttons).
+
+0.9.00  (versionCode 900; from here zip (9xx) = 0.9.xx = versionCode 9xx)
+- Shortcut editor: Text | Hex as a small segmented control (white outline when selected).
+- Fix: opening the hex keypad closes the on-screen keyboard and keeps the keypad under
+  the hex box when the window moves.
+- Settings - Advanced: "Shortcut Rows", "Shortcut Cols", "Config Backup".
+- Save / Load dialog: Cancel at the bottom left.
+- Connect screen: field titles in normal colour (not dimmed).
+
+0.2.34
+- Shortcut labels vertically centred.
+- Drag and drop: the nearest button is always the target; dropping off the grid cancels.
+- Hex editor: grey 00 only when the cursor is past the last byte; cursor and 00 hidden
+  when the keypad closes.
+- Hex keypad: "ins" (top left) and "del" (top right); arrows centred.
+- Save / Load dialog centred: "Save Settings" / [Buttons] [Settings] [All] / [Cancel].
+
+0.2.33
+- Hex shortcut editor: always overwrite, with a cursor; tap a digit to move it; a grey 00
+  after the last byte becomes real as you type.
+- Hex keypad floats under the hex box: del, D E F, insert (->|), A B C, arrows, 0-9.
+- Hold any -/+ (and the keypad arrows) to auto-repeat.
+- Shortcut buttons: 8 px spacing; labels centred and bold.
+- Save / Load dialog: "Save : [Buttons] [Settings] [All]" / [Cancel], small buttons.
+- High-Speed BLE moved above Shortcut Buttons.
+- Disabled number fields show grey numbers.
+
+0.2.32
+- Shortcut Buttons (Settings - Advanced): up to 9x9 user buttons above the input bar.
+  Text or exact hex bytes, per-button line-end (incl. Insert), repeat with count / delay.
+  Tap sends, hold edits, hold-and-drag swaps. Repeating buttons have a dashed border.
+- Save / Load config files (.cfg, JSON) through Android's file picker: buttons, settings or both.
+- Fix: WiFi box showed the VPN's address and gateway 0.0.0.0 (VPNs are now ignored).
+- Send button shows a return-arrow icon.
+- Hex toolbar: [0:] and [A] greyed while hex is off.
+- Labels of disabled switches are greyed.
+- "Settings - Advanced" title.
+
+0.2.31
+- Toolbar order: Search, Share, Clear | Timestamps, N:, FF, A.
+- Clear asks first ("clear scrollback?") in a popover under the icon.
+- Hex: [N:] toggles the offset column; long press switches N: (counting) / 0: (per block).
+- Hex: [A] toggles the text column; bytes 0-31 shown as the character 64 higher, in red.
+- Hex offset: 4 digits.
+- Settings labels: "Send Local Time", "LCD Mirror Telnet".
+
+0.2.30
+- Fix: "ERR no such file" no longer shown at startup. Queries run first; <<SCR ON>>,
+  <<HINT ON>> and <<TIME>> are sent only after they are answered.
+- (i) credits button on the Settings screen too.
+- D-sub indicator: smaller, rounder, thinner, smaller pins.
+- Toolbar: more space between icons; search uses arrow buttons.
+- Timestamps also on sent lines.
+- Hex rows: 6-digit offset (wraps), single spaces, no | around the text.
+- Hex width: tight popover under FF, applies at once.
+- CHANGELOG.txt added.
+
+Earlier (one line each)
+0.2.29  Plain-terminal toolbar (search, timestamps, share, clear, hex); volume keys set
+        font size; empty Send sends a line-end; High-Speed BLE; startup order; indicator 64 px.
+0.2.28  Mythos Engine switch (plain terminal when off); Send Time; Advanced screen;
+        KeepAlive moved to WiFi; engine indicator; default name MythosUI.
+0.2.27  Command-box hint (<<HINT>>); DEC line drawing mapped to box glyphs.
+0.2.26  README_CLAUDE.md / PERMISSIONS.txt / WISHLIST.txt; LICENSE (MIT); .gitignore hardened.
+0.2.25  Keep Screen On; WISHLIST.txt.
+0.2.24  Disconnect confirmation; Connect green / Cancel red; dialog buttons orange.
+0.2.23  Settings layout: Clear Permissions, Disconnect always visible; label wording.
+0.2.22  App icon resized (flares inside the mask).
+0.2.21  App icon, themed icon, notification icon.
+0.2.20  Release build: signed, no debugging or logging; WebView locked down; verified build.
+0.2.19  Renamed to MythosUI (com.cyborgsystems.bluechip.mythosui).
+0.1.18  Clear Permissions; settings controls compacted.
+0.1.17  Mirror keeps its scale on rotation; history de-duplicated, leading space not kept.
+0.1.16  New icons; BLE list format; Telnet KeepAlive; PERMISSIONS.txt.
+0.1.15  New Connect screen (USB / BLE / WiFi tabs); credits.
+0.1.14  Disconnect reasons logged; keepalive tweak removed.
+0.1.13  Telnet (Raw / Telnet); scroll to the bottom on send.
+0.1.12  Mirror switches; history colour.
+0.1.11  LCD mirror.
+0.1.10  Cascadia Mono font; line-end settings; connect / disconnect messages.
