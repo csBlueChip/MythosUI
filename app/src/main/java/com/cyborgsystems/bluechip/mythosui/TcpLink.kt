@@ -1,8 +1,14 @@
 package com.cyborgsystems.bluechip.mythosui
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
 import java.io.ByteArrayOutputStream
+import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.Executors
@@ -13,8 +19,39 @@ import java.util.concurrent.Executors
  * options and doubles 0xFF on send. A lost link retries every 2 s until close().
  * Keepalive: Android's default (a board that lost power is noticed on the next send).
  */
-class TcpLink(private val l: Link.Listener) : Link {
+class TcpLink(private val ctx: Context, private val l: Link.Listener) : Link {
+    /**
+     * The real Wi-Fi network (not a VPN) if the target is an IPv4 address inside its subnet.
+     * Pinning the socket to it reaches the board even when the Wi-Fi has "no internet"
+     * and Android uses mobile data for everything else.
+     */
+    private fun wifiFor(target: String): Network? {
+        if (!Regex("""^\d{1,3}(\.\d{1,3}){3}$""").matches(target)) return null     // hostnames: default network
+        val t = (InetAddress.getByName(target) as? Inet4Address ?: return null).address
+        val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        @Suppress("DEPRECATION")
+        for (n in cm.allNetworks) {
+            val c = cm.getNetworkCapabilities(n) ?: continue
+            if (!c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue
+            val lp = cm.getLinkProperties(n) ?: continue
+            for (la in lp.linkAddresses) {
+                val a = (la.address as? Inet4Address)?.address ?: continue
+                if (sameSubnet(a, t, la.prefixLength)) return n
+            }
+        }
+        return null
+    }
+
     companion object {
+        /** both IPv4 addresses share the first [bits] bits */
+        fun sameSubnet(a: ByteArray, b: ByteArray, bits: Int): Boolean {
+            for (i in 0 until minOf(bits, 32)) {
+                val m = 0x80 ushr (i % 8)
+                if ((a[i / 8].toInt() and m) != (b[i / 8].toInt() and m)) return false
+            }
+            return true
+        }
+
         const val RETRY_MS = 2000L
         const val CONNECT_MS = 5000
     }
@@ -50,6 +87,11 @@ class TcpLink(private val l: Link.Listener) : Link {
             var why: String
             try {
                 s = Socket()
+                val wifi = try { wifiFor(host) } catch (_: Exception) { null }
+                if (wifi != null) {
+                    try { wifi.bindSocket(s); Dbg.i { "${tag()}: pinned to Wi-Fi" } }
+                    catch (e: Exception) { Dbg.i { "${tag()}: Wi-Fi pin refused ($e), default network" } }  // e.g. a VPN without bypass
+                }
                 s.tcpNoDelay = true
                 s.keepAlive = true
                 Dbg.i { "${tag()}: connecting" }

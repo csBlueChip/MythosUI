@@ -1,4 +1,4 @@
-MythosUI 0.9.04 - Android permissions
+MythosUI 0.9.05 - Android permissions
 =====================================
 
 Required = MythosUI can't do its job without it.
@@ -61,3 +61,10 @@ POST_NOTIFICATIONS                  Optional (KeepAlive), Runtime, Android 13+
     Why:   show the permanent "MythosUI connected" notification that Android
            requires for a foreground service.
     Without it: KeepAlive still works; the notification is hidden.
+
+
+PRIVACY (not permissions, but related)
+    WebView autofill, Safe Browsing and usage metrics are switched off, and a network
+    security config forbids plain HTTP. MythosUI contacts nothing but your board.
+    ACCESS_NETWORK_STATE is also used to pin telnet to the Wi-Fi network when the
+    target address is inside the Wi-Fi's subnet.

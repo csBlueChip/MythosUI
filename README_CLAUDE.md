@@ -1,6 +1,6 @@
 <img src="MythosUI-icon-512.png" width="128" alt="MythosUI">
 
-# MythosUI 0.9.04 – USB / BLE serial terminal for the wavedemo board
+# MythosUI 0.9.05 – USB / BLE serial terminal for the wavedemo board
 
 The wavedemo web terminal, running in a WebView. Kotlin moves the bytes:
 - **Telnet:** plain TCP (Raw) or the telnet protocol.
@@ -127,6 +127,7 @@ adb install -r app/build/outputs/apk/release/MythosUI-<version>.apk     # or ...
   - **KeepAlive** (WiFi tab, default off):
     - **On:** a permanent "MythosUI connected" notification keeps the link alive while the phone is locked or the app is in the background. If the link stays down for 5 minutes while the app is in the background (e.g. the board is off), the connection is closed and the notification goes; it reconnects when you return to the app.
     - **Off:** leaving the app closes the link cleanly, so the board sees the disconnect, and it reconnects when you come back.
+  - **"No internet" Wi-Fi:** when the IP is inside the Wi-Fi's own subnet, the connection is pinned to Wi-Fi, so the board is reachable even while Android uses mobile data for everything else. Hostnames and other addresses use the default network.
   - **Firewall apps:** a firewall or VPN app such as Rethink must allow MythosUI, or every connection is reset after a few seconds.
 - **⚙ Settings:**
   - Font, Font Size, Line Spacing.
@@ -197,6 +198,16 @@ Ideas for later are in `WISHLIST.txt`.
 ## Permissions
 
 `PERMISSIONS.txt` lists every permission: whether it's required or optional, when Android asks for it, and why.
+
+## Privacy
+
+MythosUI contacts nothing but the board you connect to:
+- **WebView autofill off:** no form descriptions are sent to `content-autofill.googleapis.com`, and no suggestion pop-ups appear.
+- **Safe Browsing off:** no page lookups at Google. The app only shows its own built-in page.
+- **Usage metrics off;** form data is never saved.
+- **Network security config:** no plain HTTP, and only the system's certificate authorities, never user-installed ones. Telnet is a raw socket and isn't affected.
+
+To check: a firewall such as Rethink should show MythosUI connecting only to your board.
 
 ## Security
 

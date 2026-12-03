@@ -1,6 +1,14 @@
 MythosUI - changelog (newest first)
 ===================================
 
+0.9.05
+- Telnet: when the target IP is in the Wi-Fi's subnet, the connection is pinned to Wi-Fi,
+  so the board is reachable while Android says "no internet" and uses mobile data for
+  everything else. Falls back to a normal connection if Android refuses (e.g. a VPN).
+- Privacy lockdown: WebView autofill off (no content-autofill.googleapis.com), Safe
+  Browsing off, usage metrics off, form-data saving off.
+- Network security config: no plain HTTP, system certificate authorities only.
+
 0.9.04
 - Fix: tapping a shortcut button no longer reopens a closed keyboard. When the keyboard
   closes, the command box lets go of its focus. Insert buttons still open it.

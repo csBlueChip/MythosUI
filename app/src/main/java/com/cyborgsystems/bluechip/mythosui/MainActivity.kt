@@ -23,6 +23,7 @@ import android.provider.Settings
 import java.net.Inet4Address
 import android.util.Base64
 import android.view.KeyEvent
+import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -65,7 +66,7 @@ class MainActivity : Activity(), Link.Listener {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)   // chrome://inspect: debug builds only
         usb = UsbLink(this, this)
         ble = BleLink(this, this)
-        tcp = TcpLink(this)
+        tcp = TcpLink(this, this)
         web = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#111111"))
             settings.javaScriptEnabled = true
@@ -73,6 +74,9 @@ class MainActivity : Activity(), Link.Listener {
             settings.allowFileAccess = false             // pages come from AssetServer only
             settings.allowContentAccess = false
             settings.setGeolocationEnabled(false)
+            settings.safeBrowsingEnabled = false         // no Google lookups
+            noFormData(settings)
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS   // no autofill (content-autofill.googleapis.com)
             settings.javaScriptCanOpenWindowsAutomatically = false
             settings.setSupportMultipleWindows(false)
             webViewClient = AssetServer(this@MainActivity)   // blocks navigation and every other request
@@ -156,6 +160,10 @@ class MainActivity : Activity(), Link.Listener {
     @Deprecated("predictive back is not enabled; onBackPressed still works")
     @Suppress("DEPRECATION")
     override fun onBackPressed() { js("WT.back()") }
+
+    /** WebView never stores what is typed into its forms (deprecated, but still honoured on older Android) */
+    @Suppress("DEPRECATION")
+    private fun noFormData(s: android.webkit.WebSettings) { s.saveFormData = false }
 
     /* volume keys: font size while the terminal is showing, volume otherwise */
     override fun onKeyDown(code: Int, e: KeyEvent): Boolean {
