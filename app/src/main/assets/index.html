@@ -100,9 +100,20 @@
 	.wg .v { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 	.ipp #thost { flex: 1; min-width: 0; }
 	.ipp #tport { width: 4em; flex: none; }
+	.hck { display: flex; align-items: center; gap: 6px; margin-left: 12px; white-space: nowrap; }
+	.hck.dis, .k.dis { color: #666; }
+	.hck input, .cm input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: #DC6E14; flex: none; }
 	.box .ipp button { padding: 6px 8px; }
 	.brow { margin: 0; }
-	#credtxt { margin: 0; font: inherit; white-space: pre-wrap; }
+	#credh { margin: 0 0 0 8px; }
+	#credver { color: #808080; }
+	#credt { border-collapse: collapse; width: 100%; margin-top: 8px; }
+	#credt td { padding: 1px 0; white-space: nowrap; vertical-align: middle; }
+	#credt td:nth-child(2) { padding: 1px 6px; }
+	#credt td:nth-child(3) { width: 100%; }
+	#credt { position: relative; }
+	#credt td.gh { width: 0; padding: 0; position: relative; }
+	#ghcat { position: absolute; right: 0; display: block; width: auto; cursor: pointer; }	/* placed by catFit() */
 
 	.seg { display: inline-flex; flex: none; }
 	.box .seg button { border-radius: 0; }
@@ -113,6 +124,56 @@
 	#set, #fgt { z-index: 11; }
 	#cred { z-index: 15; }
 	#cpd, #dsc { z-index: 13; }
+	#hsd { z-index: 13; }
+	#cmd { z-index: 13; } #ced { z-index: 14; } #cmy { z-index: 15; }
+	#cmb { width: 100%; height: 32px; }
+	.cmyb { gap: 12px; }
+	.cbx .ttl { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+	.cbx .ttl h3 { flex: 1; margin: 0; text-align: center; }
+	.cbx .ttl.tg h3 { text-align: left; }
+	.cbx .ttl h3.bad { color: #E0242F; }
+	.box .cbx button.on2, .cbx button.on2 { height: 28px; padding: 0 8px; flex: none; }
+	.cbx .ttl:not(.tg) .on2 { display: none; }
+	.cbx .dim { color: #666; }
+	.cbx table { border-collapse: collapse; width: 100%; }
+	.cbx td { padding: 2px 0; vertical-align: top; }
+	.cbx td.k { color: #aaa; white-space: nowrap; padding-right: 10px; }
+	.cbx td.k.exp { color: #E0242F; }		/* expired / not yet valid */
+	.cbx td.w { width: 18px; padding-right: 6px; }
+	.cbx td.w svg { display: block; width: 16px; height: 15px; margin-top: 1px; }
+	.cbx .fp { color: #6f6; }
+	.cbx tr.chg td:last-child, .cbx tr.chg .fp { color: #ffcc33; }	/* changed field */
+	.cm h3 { margin: 0 0 8px; }
+	.cm .hd { display: flex; align-items: center; gap: 8px; color: #aaa; }
+	.cm .lst { max-height: 50vh; overflow-y: auto; border-top: 1px solid #333; border-bottom: 1px solid #333; margin: 6px 0 4px; }
+	.cm .r { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #262626;
+	         -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+	.cm .r:last-child { border-bottom: 0; }
+	.cm .r span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.cm .r .at { color: #888; }
+	.box .cm button.bin { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; flex: none; }
+	#hsup.hide { display: none; }
+	#hsd .row { margin: 14px 0; }
+	#hsd .row label { align-self: stretch; display: flex; align-items: center; min-height: 32px; }
+	#hsw button { height: 28px; }
+	#hsprev { cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+	#hshx { width: calc(8ch + 22px); height: 28px; box-sizing: border-box; flex: none; overflow: hidden; }	/* "#", 6 digits, cursor block */
+	#hshx .hc:empty::before { content: "\00a0"; }		/* cursor after the 6th digit */
+	#hsd input#hshue { flex: 2; min-width: 0; height: 28px; margin: 0; padding: 0; -webkit-appearance: none; appearance: none; background: transparent; border: 0; }
+	#hshue::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; border: 1px solid #555;
+		background: linear-gradient(to right, hsl(0,85%,50%), hsl(60,85%,50%), hsl(120,85%,50%), hsl(180,85%,50%), hsl(240,85%,50%), hsl(300,85%,50%), hsl(360,85%,50%)); }
+	#hshue::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 22px; margin-top: -7px; border-radius: 4px; background: #fff; border: 2px solid #000; box-shadow: 0 0 0 1px #fff; }
+	.ipw { position: relative; flex: 1; min-width: 0; display: flex; }
+	.ipw #thost { flex: 1; min-width: 0; padding-right: 2.8em; }
+	.box .ipw #tkb { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); height: 22px; padding: 0 5px;
+	                 font-size: 11px; color: #DC6E14; background: #2a2a2a; border: 1px solid #444; border-radius: 3px; }
+	#hsw { display: flex; justify-content: center; }
+	#hspw { width: 96px; height: 96px; margin: 4px auto 6px; border-radius: 50%; overflow: hidden; position: relative; }
+	#hsprev { position: absolute; width: 144px; height: 144px; left: -24px; top: -24px; }	/* the visible circle of the adaptive icon */
+	#hssw { display: flex; justify-content: space-between; margin: 2px 0 4px; }
+	.box button.swt { flex: 0 0 auto; }
+	.box button.swt { width: 28px; height: 28px; padding: 0; border: 1px solid #555; border-radius: 4px; }
+	.box button.swt.on { outline: 2px solid #fff; outline-offset: 1px; }
 	#adv { z-index: 12; }
 	#adv .row label ~ select { height: 28px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; line-height: 26px; }
 	#eng { height: 64px; width: auto; cursor: pointer; display: block; }		/* engine indicator: not a button */
@@ -184,6 +245,7 @@
 	#hexkp button[data-k=del], #hexkp button[data-k=ins] { font-size: 12px; }
 	#hexkp button[data-k=left], #hexkp button[data-k=right] { font-size: 18px; padding-bottom: 3px; }
 	#hexkp button[data-k=del], #hexkp button[data-k=ins], #hexkp button[data-k=left], #hexkp button[data-k=right] { color: #DC6E14; }
+	#hexkp button.off { color: #666; background: #2a2a2a; border-color: #3a3a3a; }	/* not valid here */
 	.hexin { cursor: text; font-family: "Cascadia Mono", "DejaVu Sans Mono", monospace; }
 	.hexin .hn { padding: 0 0.5px; }
 	.hexin .hg { color: #555; }					/* the ghost 00: never saved */
@@ -274,12 +336,12 @@
 			<span class="k">Status</span><span class="v"><span id="wst"></span><span class="fill"></span><button id="wen" class="pri hide">Enable</button></span>
 			<span class="k won">SSID</span><span class="v won"><span id="wssid"></span><button id="wssiden" class="pri hide">Enable</button></span>
 			<span class="k won">Gateway</span><span class="v won" id="wgw"></span>
-			<span class="k won">IP:Port</span><span class="v won ipp">
-				<input id="thost" type="text" placeholder="IP" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-				<button id="trec" title="recent">&#9662;</button><span>:</span>
-				<input id="tport" type="number" min="1" max="65535" value="23"></span>
-			<span class="k won">Protocol</span><span class="v won"><span class="seg"><button id="traw">Raw</button><button id="ttel">Telnet</button></span></span>
-			<span class="k won">KeepAlive</span><span class="v won"><span class="sw"><input id="stka" type="checkbox"><i></i></span></span>
+			<span class="k won">Protocol</span><span class="v won"><span class="seg"><button id="traw">Raw</button><button id="ttel">Telnet</button><button id="tweb">Web</button></span></span>
+			<span class="k won">Address</span><span class="v won ipp">
+				<span class="ipw"><input id="thost" type="text" inputmode="decimal" placeholder="IP" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="tkb" title="keyboard">abc</button></span>
+				<button id="trec" title="recent">&#9662;</button></span>
+			<span class="k won">Port</span><span class="v won ipp"><input id="tport" type="number" min="1" max="65535" value="23"><label id="lhttps" class="hck"><input id="thttps" type="checkbox">Use HTTPS</label></span>
+			<span class="k won" id="kka">KeepAlive</span><span class="v won"><span class="sw"><input id="stka" type="checkbox"><i></i></span></span>
 		</div>
 	</div>
 	<div id="cstat"></div>
@@ -343,7 +405,42 @@
 	<div class="row sio" style="justify-content: flex-start"><button id="scio0" class="pri">Cancel</button></div>
 </div></div>
 
-<div id="cred" class="ovl"><div class="box"><pre id="credtxt"></pre></div></div>
+<div id="hsd" class="ovl"><div class="box">
+	<h3 style="text-align:center">Create Homescreen Shortcut</h3>
+	<div id="hspw"><img id="hsprev" alt="icon preview" draggable="false"></div>
+	<div class="row"><label for="hsn">Name</label><input id="hsn" type="text" maxlength="24" autocomplete="off" spellcheck="false"></div>
+	<div class="row"><label for="hshue">Sun Hue</label><input id="hshue" type="range" min="0" max="359" value="29"></div>
+	<div class="row"><label>Background</label><div id="hshx" class="hexin"></div></div>
+	<div id="hssw"><button class="swt" data-c="#000000" title="black" style="background:#000000"></button><button class="swt" data-c="#808080" title="grey" style="background:#808080"></button><button class="swt" data-c="#ffffff" title="white" style="background:#ffffff"></button><button class="swt" data-c="#1565d8" title="blue" style="background:#1565d8"></button><button class="swt" data-c="#DC6E14" title="orange" style="background:#DC6E14"></button><button class="swt" data-c="#0f6b35" title="green" style="background:#0f6b35"></button><button class="swt" data-c="#9b0f1e" title="red" style="background:#9b0f1e"></button><button class="swt" data-c="#45136e" title="purple" style="background:#45136e"></button></div>
+	<div class="row brow"><button id="hsno" class="pri">Cancel</button><span class="fill"></span><button id="hsup" class="pri">Update</button><span class="fill"></span><button id="hsok" class="pri">Create</button></div>
+</div></div>
+
+<div id="ced" class="ovl"><div class="box cbx">
+	<div class="ttl"><h3 id="cett"></h3><button id="ceon" class="on2"><span id="ceold">old</span>/<span id="cenew">new</span></button></div>
+	<table id="cetb"></table>
+	<div class="row brow"><button id="ceb1" class="pri"></button><span class="fill"></span><button id="ceb2" class="pri"></button><span class="fill"></span><button id="ceb3" class="pri"></button></div>
+</div></div>
+
+<div id="cmd" class="ovl"><div class="box cm">
+	<h3>Certificate Management</h3>
+	<label class="hd"><input id="cmall" type="checkbox"><span>All</span></label>
+	<div id="cmls" class="lst"></div>
+	<div class="row brow"><button id="cmexp" class="pri">Export</button><span class="fill"></span><button id="cmdel" class="pri">Delete</button><span class="fill"></span><button id="cmok" class="pri">Done</button></div>
+</div></div>
+
+<div id="cmy" class="ovl"><div class="box">
+	<div id="cmym"></div>
+	<div class="row brow cmyb"><span class="fill"></span><button id="cmyno" class="pri">No</button><button id="cmyyes" class="pri">Yes</button><span class="fill"></span></div>
+</div></div>
+
+<div id="cred" class="ovl"><div class="box">
+	<div class="ctop"><button class="ib" tabindex="-1">i</button><h3 id="credh">MythosUI</h3><span id="credver"></span></div>
+	<table id="credt">
+		<tr><td>Slopbot</td><td>:</td><td>Claude/Opus_5.5_Med</td><td></td></tr>
+		<tr><td>Sloptroller</td><td>:</td><td>BlueChip</td><td rowspan="2" class="gh"><svg id="ghcat" viewBox="0 0 98 96" xmlns="http://www.w3.org/2000/svg" role="link" aria-label="GitHub"><path fill="#0fbf3e" d="M41.4395 69.3848C28.8066 67.8535 19.9062 58.7617 19.9062 46.9902C19.9062 42.2051 21.6289 37.0371 24.5 33.5918C23.2559 30.4336 23.4473 23.7344 24.8828 20.959C28.7109 20.4805 33.8789 22.4902 36.9414 25.2656C40.5781 24.1172 44.4062 23.543 49.0957 23.543C53.7852 23.543 57.6133 24.1172 61.0586 25.1699C64.0254 22.4902 69.2891 20.4805 73.1172 20.959C74.457 23.543 74.6484 30.2422 73.4043 33.4961C76.4668 37.1328 78.0937 42.0137 78.0937 46.9902C78.0937 58.7617 69.1934 67.6621 56.3691 69.2891C59.623 71.3945 61.8242 75.9883 61.8242 81.252L61.8242 91.2051C61.8242 94.0762 64.2168 95.7031 67.0879 94.5547C84.4102 87.9512 98 70.6289 98 49.1914C98 22.1074 75.9883 6.69539e-07 48.9043 4.309e-07C21.8203 1.92261e-07 -1.9479e-07 22.1074 -4.3343e-07 49.1914C-6.20631e-07 70.4375 13.4941 88.0469 31.6777 94.6504C34.2617 95.6074 36.75 93.8848 36.75 91.3008L36.75 83.6445C35.4102 84.2188 33.6875 84.6016 32.1562 84.6016C25.8398 84.6016 22.1074 81.1563 19.4277 74.7441C18.375 72.1602 17.2266 70.6289 15.0254 70.3418C13.877 70.2461 13.4941 69.7676 13.4941 69.1934C13.4941 68.0449 15.4082 67.1836 17.3223 67.1836C20.0977 67.1836 22.4902 68.9063 24.9785 72.4473C26.8926 75.2227 28.9023 76.4668 31.2949 76.4668C33.6875 76.4668 35.2187 75.6055 37.4199 73.4043C39.0469 71.7773 40.291 70.3418 41.4395 69.3848Z"/></svg></td></tr>
+		<tr><td>Slopability</td><td>:</td><td>MIT Licence</td></tr>
+	</table>
+</div></div>
 
 <div id="set" class="ovl"><div class="box">
 	<div class="ctop"><h3 id="stitle">Settings</h3><button id="sinfo" class="ib" title="credits">i</button></div>
@@ -409,6 +506,8 @@
 	<div class="row"><label>Shortcut Cols</label>
 		<button id="sccm">-</button><input id="sccv" class="spin" type="number" min="4" max="9" readonly><button id="sccp">+</button></div>
 	<div class="row"><label>Config Backup</label><button id="scsave" class="pri">Save</button><button id="scload" class="pri">Load</button></div>
+	<div class="row"><label>Home Shortcut</label><span id="hsw"><button id="hscr" class="pri" disabled>Create</button></span></div>
+	<div class="row"><button id="cmb" class="pri">Certificate Management</button></div>
 	<div class="row brow">
 		<button id="sperm" class="red">Clear Permissions</button>
 		<span class="fill"></span>
@@ -439,6 +538,31 @@
 <script>
 (function () {
 	var N = window.Native || null;		/* Kotlin bridge (MainActivity.Bridge) */
+	/* Home-screen shortcut sessions: the launch ID is all the shortcut carries; the snapshot is in
+	 * this app's private storage. In a session, these keys live in memory only (normal settings untouched). */
+	var SESS = { wtcfg: 1, wttcp: 1, wdmir: 1, wtsc: 1, wtmode: 1 };
+	var SID = "", TEMP = null, snap = null, snapMissing = "";
+	function lsGet(k) {
+		if (TEMP && SESS[k]) return TEMP.hasOwnProperty(k) ? TEMP[k] : null;
+		try { return localStorage.getItem(k); } catch (e) { return null; }
+	}
+	function lsSet(k, v) {
+		if (TEMP && SESS[k]) { TEMP[k] = v; return; }
+		try { localStorage.setItem(k, v); } catch (e) {}
+	}
+	function snapGet(id) { try { var o = JSON.parse(localStorage.getItem("wtsnap:" + id)); return o && o.v === 1 ? o : null; } catch (e) { return null; } }
+	function snapPut(id, o) { try { localStorage.setItem("wtsnap:" + id, JSON.stringify(o)); return true; } catch (e) { return false; } }
+	function sessEnter(id, o) {			/* from now on, settings changes stay in this session */
+		SID = id; snap = o;
+		TEMP = { wtcfg: JSON.stringify(o.cfg), wttcp: JSON.stringify(o.tcp), wdmir: JSON.stringify(o.mir),
+		         wtsc: JSON.stringify(o.sc), wtmode: JSON.stringify(o.link.t === "tcp" || o.link.t === "web" ? "wifi" : o.link.t) };
+	}
+	(function () {
+		var id = N && N.launchSid ? N.launchSid() : "";
+		if (!/^[a-z0-9]{1,40}$/.test(id)) return;
+		var o = snapGet(id);
+		if (o) sessEnter(id, o); else snapMissing = id;
+	})();
 	function $(id) { return document.getElementById(id); }
 	var out = $("out"), log = $("log"), inp = $("in"), btn = $("send"), hbtn = $("hbtn"), hlist = $("hlist"), bar = $("bar");
 	var KEY = "wdhist";
@@ -450,15 +574,16 @@
 	/* ---------- settings (localStorage) ---------- */
 	var CKEY = "wtcfg";
 	var cfg = { font: "cascadia", size: 14, lh: "1.35", cr: "lf", eol: "lf", mirUsb: "1", mirBle: "0", mirTcp: "1", tka: "0", kso: "0", eng: "1", stime: "1", fast: "1", ts: "0", hexw: 16, hexoff: "1", hexmode: "N", hexasc: "1" };
-	try { var c0 = JSON.parse(localStorage.getItem(CKEY)); if (c0) for (var k in cfg) if (k in c0) cfg[k] = c0[k]; } catch (e) {}
-	var TKEY = "wttcp", tcpCfg = { host: "", port: 23, telnet: false };	/* Raw by default */
-	try { var t0 = JSON.parse(localStorage.getItem(TKEY)); if (t0) tcpCfg = { host: t0.host || "", port: t0.port || 23, telnet: t0.telnet === true }; } catch (e) {}
+	try { var c0 = JSON.parse(lsGet(CKEY)); if (c0) for (var k in cfg) if (k in c0) cfg[k] = c0[k]; } catch (e) {}
+	var TKEY = "wttcp", tcpCfg = { host: "", port: 23, telnet: false, web: false, https: false };	/* Raw by default */
+	try { var t0 = JSON.parse(lsGet(TKEY)); if (t0) tcpCfg = { host: t0.host || "", port: t0.port || 23, telnet: t0.telnet === true && t0.web !== true,
+		web: t0.web === true, https: t0.https === true }; } catch (e) {}
 	var FONTS = { "cascadia": '"Cascadia Mono", "DejaVu Sans Mono", monospace',
 	              "dejavu": '"DejaVu Sans Mono", monospace', "monospace": "monospace",
 	              "sans-serif": "sans-serif", "serif": "serif" };
 	var EOL = { lf: "\n", cr: "\r", crlf: "\r\n" };
 	var RXEOL = { lf: 1, cr: 1, crlf: 1 };
-	function saveCfg() { try { localStorage.setItem(CKEY, JSON.stringify(cfg)); } catch (e) {} }
+	function saveCfg() { lsSet(CKEY, JSON.stringify(cfg)); }
 	function applyCfg() {
 		cfg.size = Math.max(8, Math.min(32, parseInt(cfg.size, 10) || 14));
 		if (!FONTS[cfg.font]) cfg.font = "cascadia";		/* e.g. a removed font */
@@ -470,7 +595,7 @@
 		$("sfont").value = cfg.font; $("csize").value = cfg.size; $("slh").value = cfg.lh; $("smu").checked = cfg.mirUsb === "1"; $("smb").checked = cfg.mirBle === "1";
 		$("stka").checked = cfg.tka === "1";
 		$("skso").checked = cfg.kso === "1";
-		$("smt").checked = cfg.mirTcp === "1"; $("scr").value = cfg.cr; $("seol").value = cfg.eol;
+		$("smt").checked = cfg.mirTcp === "1"; lineEndUi();
 		$("seng").checked = cfg.eng === "1"; $("stime").checked = cfg.stime === "1"; $("sfast").checked = cfg.fast === "1";
 		document.body.classList.toggle("tson", cfg.ts === "1"); $("tclock").classList.toggle("on", cfg.ts === "1");
 		$("toff").textContent = cfg.hexmode === "0" ? "0:" : "N:"; $("toff").classList.toggle("on", cfg.hexoff === "1");
@@ -482,9 +607,27 @@
 	function setCfg(k, v) { cfg[k] = v; applyCfg(); saveCfg(); }
 	function engOn() { return cfg.eng === "1"; }
 	/* Mythos Engine off: mirror and Send Time greyed; telnet mirror also greyed in Telnet mode */
+	/* line ends: always LF with the Mythos Engine (the board's own protocol); your choice otherwise */
+	function crEff() { return engOn() ? "lf" : cfg.cr; }
+	function eolEff() { return engOn() ? "lf" : cfg.eol; }
+	function lineEndUi() {
+		$("scr").value = crEff(); $("seol").value = eolEff();
+		$("scr").disabled = $("seol").disabled = engOn();
+	}
+	function webMode() { return mode === "wifi" && tcpCfg.web; }
+	function fontUi() {					/* Engine off, Web: the page uses its own styles */
+		var w = typeof mode !== "undefined" && webMode() && !engOn();
+		["sfont", "sminus", "csize", "splus", "slh"].forEach(function (id) { $(id).disabled = w; });
+		greyLabels();
+	}
+	function stimeUi() {					/* the board's web page always sends local time */
+		$("stime").disabled = !engOn() || webMode();
+		fontUi();
+		greyLabels();
+	}
 	function engUi() {
 		var off = !engOn();
-		$("smu").disabled = off; $("smb").disabled = off; $("stime").disabled = off;
+		$("smu").disabled = off; $("smb").disabled = off; stimeUi(); lineEndUi();
 		$("smt").disabled = off || tcpCfg.telnet;		/* Telnet mode: frames would break */
 		$("tbar").classList.toggle("hide", !off);		/* plain-terminal toolbar */
 		if (!off) { searchClose(); hexSet(false); }
@@ -679,8 +822,8 @@
 	/* Received line end: the sequence that ends a line (normalised to \n).
 	 * Stray CR / LF that are not the line end are dropped. */
 	function rxEol(s) {
-		if (cfg.cr === "cr") return s.replace(/\n/g, "").replace(/\r/g, "\n");
-		if (cfg.cr === "crlf") {
+		if (crEff() === "cr") return s.replace(/\n/g, "").replace(/\r/g, "\n");
+		if (crEff() === "crlf") {
 			s = crHold + s; crHold = "";
 			if (s.charAt(s.length - 1) === "\r") { crHold = "\r"; s = s.slice(0, -1); }	/* LF may be in the next chunk */
 			return s.replace(/\r\n/g, "\uE000").replace(/[\r\n]/g, "").replace(/\uE000/g, "\n");
@@ -729,7 +872,7 @@
 			return;
 		}
 		cap = { lines: [], cb: q.cb, timer: setTimeout(function () { capDone(null); }, 5000) };
-		N.write(q.cmd + EOL[cfg.eol]);
+		N.write(q.cmd + EOL[eolEff()]);
 	}
 	function capLine(body) {
 		if (/^OK\b/.test(body)) capDone(cap.lines);
@@ -769,10 +912,10 @@
 	function afterQueries() {
 		mirHold = false;
 		mirShow();				/* <<SCR ON>> if the mirror is on and rolled down */
-		N.write("<<HINT ON>>" + EOL[cfg.eol]);	/* command-box hint (firmware 0.8.3+) */
+		N.write("<<HINT ON>>" + EOL[eolEff()]);	/* command-box hint (firmware 0.8.3+) */
 		if (cfg.stime === "1") {		/* clock sync (firmware 0.8.4+): local time in seconds since 1970 */
 			var t = Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
-			N.write("<<TIME " + t + ">>" + EOL[cfg.eol]);
+			N.write("<<TIME " + t + ">>" + EOL[eolEff()]);
 		}
 	}
 	function setName(n) {
@@ -794,8 +937,8 @@
 	/* ---------- connection (Kotlin calls WT.*) ---------- */
 	var state = "idle", wasUp = false, scanning = false, devs = {}, cur = "";
 	var conn = $("conn"), cstat = $("cstat"), devEl = $("devs");
-	function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
-	function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+	function load(k, d) { try { var v = JSON.parse(lsGet(k)); return v === null ? d : v; } catch (e) { return d; } }
+	function store(k, v) { lsSet(k, JSON.stringify(v)); }
 	var mode = load("wtmode", "usb");			/* usb | ble | wifi, remembered */
 	if (["usb", "ble", "wifi"].indexOf(mode) < 0) mode = "usb";
 	var prev = load("wtprev", []);				/* BLE: up to 3 previous devices, most recent first */
@@ -817,10 +960,11 @@
 		if (mode === "usb") return ns.usb;
 		if (mode === "ble") return ns.bt === "on" && !!bsel && bsel.uart;
 		var h = $("thost").value.trim(), p = parseInt($("tport").value, 10);
+		if (tcpCfg.web) h = h || ns.wifi.gw;		/* Web: no address = the gateway */
 		return !!ns.wifi.on && !!h && p >= 1 && p <= 65535;
 	}
 	function setBtns() {
-		$("sdisc").disabled = state === "idle";		/* always shown; inactive when nothing to disconnect */
+		$("sdisc").disabled = state === "idle" && !webIsOpen;		/* always shown; inactive when nothing to disconnect */
 		$("cscan").textContent = scanning ? "Stop Scan" : "Scan";
 		var go = $("cgo");
 		go.textContent = busy() ? "Cancel" : "Connect";	/* Cancel while connecting / retrying */
@@ -837,6 +981,7 @@
 			$("m-" + k).classList.toggle("hide", k !== m);
 		});
 		if (m !== "ble" && scanning) N.bleScan(false);
+		stimeUi(); scAdvUi();
 		$("rlist").classList.add("hide");
 		drawPrev(); drawDevs(); drawStatus();
 	}
@@ -928,15 +1073,28 @@
 	};
 
 	/* ---------- WiFi: IP:Port, recent list, protocol ---------- */
-	function tcpProto() {				/* Raw / Telnet only: never touches the typed IP:Port */
-		$("traw").classList.toggle("on", !tcpCfg.telnet); $("ttel").classList.toggle("on", tcpCfg.telnet);
-		engUi();
+	function tcpProto() {				/* Raw / Telnet / Web buttons, Use HTTPS, KeepAlive */
+		$("traw").classList.toggle("on", !tcpCfg.telnet && !tcpCfg.web); $("ttel").classList.toggle("on", tcpCfg.telnet); $("tweb").classList.toggle("on", tcpCfg.web);
+		$("thttps").checked = tcpCfg.https; $("thttps").disabled = !tcpCfg.web; $("lhttps").classList.toggle("dis", !tcpCfg.web);
+		$("stka").disabled = tcpCfg.web; $("kka").classList.toggle("dis", tcpCfg.web);
+		engUi(); setBtns(); scAdvUi();
 	}
 	function tcpShow() { $("thost").value = tcpCfg.host; $("tport").value = tcpCfg.port; tcpProto(); }
 	function tcpSave() { store(TKEY, tcpCfg); }
-	$("traw").onclick = function () { tcpCfg.telnet = false; tcpSave(); tcpProto(); };
-	$("ttel").onclick = function () { tcpCfg.telnet = true; tcpSave(); tcpProto(); };
+	function setPort(p) { tcpCfg.port = p; $("tport").value = p; }
+	$("traw").onclick = function () { tcpCfg.telnet = false; tcpCfg.web = false; tcpSave(); tcpProto(); };	/* port as it is */
+	$("ttel").onclick = function () { tcpCfg.telnet = true; tcpCfg.web = false; setPort(23); tcpSave(); tcpProto(); };
+	$("tweb").onclick = function () { tcpCfg.telnet = false; tcpCfg.web = true; setPort(tcpCfg.https ? 443 : 80); tcpSave(); tcpProto(); };
+	$("thttps").onchange = function () { tcpCfg.https = this.checked; setPort(tcpCfg.https ? 443 : 80); tcpSave(); tcpProto(); };
 	$("thost").oninput = $("tport").oninput = setBtns;
+	/* IP: number keyboard by default; the label in the box switches it (and hostnames stay typeable) */
+	$("tkb").onmousedown = function (e) { e.preventDefault(); };	/* keep the focus (and the keyboard) */
+	$("tkb").onclick = function () {
+		var h = $("thost"), num = h.inputMode !== "text", open = document.activeElement === h;
+		h.inputMode = num ? "text" : "decimal";
+		$("tkb").textContent = num ? "123" : "abc";
+		if (open) { h.blur(); h.focus(); } else h.focus();
+	};
 	$("trec").onclick = function (e) {
 		e.stopPropagation();
 		var el = $("rlist");
@@ -945,8 +1103,14 @@
 		if (!recent.length) { var n = document.createElement("div"); n.className = "grey"; n.textContent = "(none yet)"; el.appendChild(n); }
 		recent.forEach(function (r) {
 			var d = document.createElement("div");
-			d.textContent = r.host + ":" + r.port;
-			d.onclick = function () { $("thost").value = r.host; $("tport").value = r.port; el.classList.add("hide"); setBtns(); };
+			var pr = r.p || "r";
+			d.textContent = pr.toUpperCase() + ":" + r.host + ":" + r.port;		/* R | T | W */
+			d.onclick = function () {
+				tcpCfg.telnet = pr === "t"; tcpCfg.web = pr === "w"; if (pr === "w") tcpCfg.https = !!r.https;
+				tcpCfg.host = r.host; tcpCfg.port = r.port; tcpSave();
+				$("thost").value = r.host; $("tport").value = r.port; el.classList.add("hide");
+				tcpProto();
+			};
 			el.appendChild(d);
 		});
 		var r = $("thost").getBoundingClientRect(), t = $("trec").getBoundingClientRect();
@@ -969,6 +1133,15 @@
 			return;
 		}
 		var h = $("thost").value.trim(), p = parseInt($("tport").value, 10);
+		if (tcpCfg.web) {				/* the board's web page, in the in-app browser */
+			var host = h || ns.wifi.gw;
+			if (!host || !(p >= 1 && p <= 65535)) return;
+			tcpCfg.host = h; tcpCfg.port = p; tcpSave();
+			if (h) recentPush(h, p);
+			webUrl = (tcpCfg.https ? "https" : "http") + "://" + host + ":" + p + "/";
+			webOpenLink({ host: host, port: p, https: tcpCfg.https });
+			return;
+		}
 		if (!h || !(p >= 1 && p <= 65535)) return;
 		tcpCfg.host = h; tcpCfg.port = p; tcpSave();
 		N.tcpConnect(h, p, tcpCfg.telnet);
@@ -976,24 +1149,44 @@
 	function remember(info) {				/* a link came up: BLE previous / WiFi recent lists */
 		if (/^ble:/.test(info) && pendBle) {
 			var d = pendBle;
+			linkBle = { addr: d.addr, name: d.name };
 			d.uart = true;
 			prev = [d].concat(prev.filter(function (p) { return p.addr !== d.addr; })).slice(0, 3);
 			store("wtprev", prev);
 			bsel = d;
-		} else if (/^(tcp|telnet):/.test(info)) {
-			var r = { host: tcpCfg.host, port: tcpCfg.port };
-			recent = [r].concat(recent.filter(function (x) { return x.host !== r.host || x.port !== r.port; })).slice(0, 5);
-			store("wtrecent", recent);
-		}
+		} else if (/^(tcp|telnet):/.test(info)) recentPush(tcpCfg.host, tcpCfg.port);
+	}
+	function tcpP() { return tcpCfg.web ? "w" : tcpCfg.telnet ? "t" : "r"; }
+	function recentPush(host, port) {			/* the protocol (and HTTPS) are kept with the address */
+		var r = { host: host, port: port, p: tcpP(), https: tcpCfg.web && tcpCfg.https };
+		recent = [r].concat(recent.filter(function (x) { return x.host !== r.host || x.port !== r.port || (x.p || "r") !== r.p; })).slice(0, 5);
+		store("wtrecent", recent);
 	}
 
 	/* ---------- credits (i) ---------- */
 	$("cinfo").onclick = $("sinfo").onclick = function () {
-		$("credtxt").textContent = "version: " + (N ? N.version() : "?") +
-			"\nSlopbot: Claude/Opus_5.5m\nSloptroller: BlueChip\nSlopability: MIT Licence";
+		$("credver").textContent = "(v" + (N ? N.version() : "?") + ")";
+		requestAnimationFrame(catFit);
 		$("cred").classList.add("on");
 	};
 	$("cred").onclick = function () { $("cred").classList.remove("on"); };
+	/* the GitHub mark: from the top of the "S" in Sloptroller to the bottom of the "S" in Slopability */
+	function catFit() {
+		var rows = $("credt").rows, a = rows[1].cells[0], b = rows[2].cells[0], cell = rows[1].cells[3];
+		var st = getComputedStyle(a), cx = document.createElement("canvas").getContext("2d");
+		cx.font = st.fontSize + " " + st.fontFamily;
+		var m = cx.measureText("S");
+		function base(td) {				/* baseline of a cell's first line */
+			var r = document.createRange(); r.selectNodeContents(td);
+			var q = r.getClientRects()[0], lh = q.height;
+			return q.top + (lh + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+		}
+		var top = base(a) - m.actualBoundingBoxAscent, bot = base(b) + m.actualBoundingBoxDescent;
+		var c = cell.getBoundingClientRect(), g = $("ghcat");
+		g.style.top = (top - c.top) + "px";
+		g.style.height = (bot - top) + "px";
+	}
+	$("ghcat").addEventListener("click", function (e) { e.stopPropagation(); N.openGithub(); });	/* the app holds the address */
 
 	var WT_hex = null, WT_cfgLoaded = null, WT_cfgDone = null, WT_back = null;
 	var WT = window.WT = {};
@@ -1001,9 +1194,13 @@
 	WT.back = function () { if (WT_back) WT_back(); };
 	WT.cfgLoaded = function (t) { if (WT_cfgLoaded) WT_cfgLoaded(t); };
 	WT.cfgDone = function (ok, m) { if (WT_cfgDone) WT_cfgDone(ok, m); };
-	WT.vol = function (d) { setCfg("size", cfg.size + d); };
+	WT.vol = function (d) {				/* volume keys: the terminal's font size (the web page follows with the Engine on) */
+		setCfg("size", cfg.size + d);
+		if (webIsOpen && !webSet && engOn()) N.webShow(webOpts());
+	};
 	WT.state = function (st, info) {
 		state = st;
+		state = st; hsUi();					/* Home Shortcut: only while connected (or the web page is open) */
 		if (st === "connected") {
 			showConn(false);
 			cstat.textContent = "";
@@ -1015,6 +1212,7 @@
 			rxReset();
 			setConnected(true);
 			mirHold = engOn();			/* mirror waits for the startup queries */
+			recentAdd();				/* long-press list */
 			mirSync();				/* a new link starts with the mirror off (sends nothing if the engine is off) */
 			if (engOn()) startup(); else setName("MythosUI");
 		} else if (st === "connecting") {
@@ -1057,9 +1255,10 @@
 	$("sbtn").onclick = function (e) { e.stopPropagation(); hideList(); $("set").classList.add("on"); };
 	$("sclose").onclick = function () {
 		$("set").classList.remove("on");
+		if (webSet) { webSet = false; N.webShow(webOpts()); return; }	/* back to the board's web page */
 		if (!conn.classList.contains("on")) inp.focus();	/* only when back at the terminal */
 	};
-	$("sadv").onclick = function () { $("adv").classList.add("on"); };
+	$("sadv").onclick = function () { $("adv").classList.add("on"); hsAlign(); cmCount(); };
 	$("aclose").onclick = function () { $("adv").classList.remove("on"); };
 	$("engbox").onclick = function () {
 		$("set").classList.add("on");
@@ -1075,18 +1274,23 @@
 		if (state !== "connected") return;
 		if (on) startup();			/* engine switched on mid-session: run the startup now */
 		else {					/* off: stop what the engine had asked for, then stay silent */
-			if (was) N.write("<<SCR OFF>>" + EOL[cfg.eol]);
+			if (was) N.write("<<SCR OFF>>" + EOL[eolEff()]);
 			mOnSent = false;
-			N.write("<<HINT OFF>>" + EOL[cfg.eol]);
+			N.write("<<HINT OFF>>" + EOL[eolEff()]);
 			setHint(""); setName("MythosUI"); mirShow();
 		}
 	};
 	$("sdisc").onclick = function () {		/* confirm first */
+		if (webIsOpen) { webAsking = "set"; $("dscmsg").textContent = "Disconnect from " + webUrl + "?"; $("dsc").classList.add("on"); return; }
 		$("dscmsg").textContent = "Disconnect from " + (state === "connected" ? cur : "the board") + "?";
 		$("dsc").classList.add("on");
 	};
-	$("dscno").onclick = function () { $("dsc").classList.remove("on"); };
-	$("dscyes").onclick = function () { $("dsc").classList.remove("on"); $("set").classList.remove("on"); N.disconnect(); };
+	$("dscno").onclick = function () { $("dsc").classList.remove("on"); var a = webAsking; webAsking = ""; if (a === "back") N.webShow(webOpts()); };
+	$("dscyes").onclick = function () {
+		$("dsc").classList.remove("on");
+		if (webAsking) { webAsking = ""; webSet = false; $("set").classList.remove("on"); N.webClose(); return; }
+		$("set").classList.remove("on"); N.disconnect();
+	};
 	/* Clear permissions: Android 13+ revokes and restarts; older versions open the app's settings */
 	$("sperm").onclick = function () {
 		var api = N ? N.sdkInt() : 0;
@@ -1354,7 +1558,7 @@
 			add("$ [" + N.sendBreak(o.bl) + "]\n", "cmd");
 		} else if (o.t === "text") {
 			add("$ " + o.s + "\n", "cmd");
-			N.write(o.s + (o.e === "def" ? EOL[cfg.eol] : o.e === "none" ? "" : EOL[o.e]));
+			N.write(o.s + (o.e === "def" ? EOL[eolEff()] : o.e === "none" ? "" : EOL[o.e]));
 		} else {
 			var bytes = (o.h.match(/[0-9A-F]{2}/g) || []).map(function (h) { return parseInt(h, 16); }).concat(LEB[o.he]);
 			add("$ [" + bytes.map(hx2).join(" ") + "]\n", "cmd");
@@ -1427,7 +1631,7 @@
 	var kp = $("hexkp");
 	function kpPlace() {				/* just under the hex box, wherever it is now */
 		if (kp.classList.contains("hide")) return;
-		var r = $("sehs").getBoundingClientRect();
+		var r = $(kpFor === "bg" ? "hshx" : "sehs").getBoundingClientRect();
 		kp.style.top = (r.bottom + 4) + "px";
 		kp.style.left = Math.max(4, Math.min(r.left, window.innerWidth - kp.offsetWidth - 4)) + "px";
 	}
@@ -1435,21 +1639,42 @@
 		var a = document.activeElement;
 		if (a && a !== document.body && a.blur) a.blur();	/* closes the on-screen keyboard */
 		kp.classList.remove("hide");
-		$("sehs").classList.add("act");
+		$(kpFor === "bg" ? "hshx" : "sehs").classList.add("act");
+		kpGrey();
 		kpPlace();
 		setTimeout(kpPlace, 150); setTimeout(kpPlace, 400);	/* again once the window has stopped moving */
 	}
 	window.addEventListener("resize", kpPlace);
-	function kpClose() { if (kp.classList.contains("hide")) return; kp.classList.add("hide"); $("sehs").classList.remove("act"); edShowHex(); }	/* hides cursor and ghost */
+	function kpClose() {				/* hides cursor and ghost */
+		if (kp.classList.contains("hide")) return;
+		var bg = kpFor === "bg"; kpFor = "";
+		kp.classList.add("hide"); $("sehs").classList.remove("act"); $("hshx").classList.remove("act");
+		if (bg) hsHexShow(); else edShowHex();
+	}
+	function kpGrey() {				/* Background: fixed length (no ins/del); after the 6th digit only <- */
+		var bg = kpFor === "bg";
+		Array.prototype.forEach.call(kp.querySelectorAll("button"), function (b) {
+			var k = b.dataset.k;
+			b.classList.toggle("off", bg && (k === "ins" || k === "del" || (hsC >= 6 && k !== "left")));
+		});
+	}
 	$("sehs").addEventListener("click", function (e) {
 		e.stopPropagation();
 		var d = e.target.closest ? e.target.closest(".hn") : null;
 		if (d) hc = Math.min(+d.dataset.n, hexMax());	/* tap a digit: the cursor goes there */
-		kpOpen(); edShowHex();
+		if (kpFor === "bg") kpClose();
+		kpFor = "sc"; kpOpen(); edShowHex();
+	});
+	$("hshx").addEventListener("click", function (e) {
+		e.stopPropagation();
+		var d = e.target.closest ? e.target.closest(".hn") : null;
+		if (d && d.dataset.n != null) hsC = +d.dataset.n;		/* tap a digit: the cursor goes there */
+		if (kpFor === "sc") kpClose();
+		kpFor = "bg"; kpOpen(); hsHexShow();
 	});
 	kp.addEventListener("click", function (e) { e.stopPropagation(); });
 	document.addEventListener("click", kpClose);		/* tap outside: the keypad closes */
-	Array.prototype.forEach.call(kp.querySelectorAll("button"), function (b) { b.onclick = function () { hexKey(b.dataset.k); }; });
+	Array.prototype.forEach.call(kp.querySelectorAll("button"), function (b) { b.onclick = function () { if (kpFor === "bg") hsKey(b.dataset.k); else hexKey(b.dataset.k); }; });
 	var edT = "text";					/* text | hex | spc */
 	function scEdUi() {
 		var spc = edT === "spc";
@@ -1494,8 +1719,11 @@
 
 	/* ---------- Advanced: shortcut switch, grid size, Save / Load ---------- */
 	function scAdvUi() {
+		if (!sc) return;					/* called by tcpProto() before the buttons are loaded */
 		$("scon").checked = sc.on; $("scrv").value = sc.rows; $("sccv").value = sc.cols;
-		["scrm", "scrv", "scrp", "sccm", "sccv", "sccp"].forEach(function (id) { $(id).disabled = !sc.on; });
+		var w = typeof mode !== "undefined" && webMode();		/* Web: no serial link to send to */
+		$("scon").disabled = w;
+		["scrm", "scrv", "scrp", "sccm", "sccv", "sccp"].forEach(function (id) { $(id).disabled = !sc.on || w; });
 		greyLabels();
 	}
 	function scSet(k, v) { sc[k] = v; scSave(); scAdvUi(); scDraw(); }
@@ -1574,6 +1802,10 @@
 		if (on("dsc")) { $("dscno").click(); return; }
 		if (on("cpd")) { $("cpdno").click(); return; }
 		if (on("fgt")) { $("fgtno").click(); return; }
+		if (on("cmy")) { $("cmyno").click(); return; }
+		if (on("ced")) { if (ce && ce.mode === "stored") $("ced").classList.remove("on"); else ceBtn(0); return; }	/* a prompt: No / Reject */
+		if (on("cmd")) { $("cmok").click(); return; }
+		if (on("hsd")) { $("hsno").click(); return; }
 		if (on("sced")) { $("seno").click(); return; }
 		if (on("adv")) { $("aclose").click(); return; }
 		if (on("set")) { $("sclose").click(); return; }
@@ -1593,6 +1825,317 @@
 		});
 	}
 
+
+	/* ---------- home-screen shortcuts ---------- */
+	/* icon: the sun (no M) on a background colour, with the protocol logo; Mythos Engine off adds the
+	 * D-sub below. Geometry is drawn in a 144-unit visible circle; an adaptive icon is 1.5x that. */
+	var LP = {
+		usb: '<path d="M12 22.5V3.5M10.3 5.5 12 2l1.7 3.5M4.3 10.5V5M2.6 7 4.3 3.5 6 7M19.7 10.5V5M18 7l1.7-3.5L21.4 7M4.3 10.5c0 3.6 15.4 3.6 15.4 0M10.2 19h3.6"/>',
+		ble: '<path d="M6.5 3.5v17M3 8.5l7 6M10 8.5l-7 6M15 3.5v17M15 3.5l5.75 4-5.75 4.5 5.75 4-5.75 4.5"/>',
+		web: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/>',
+		wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.4a9.3 9.3 0 0 1 12.4 0M9.1 15.8a4.6 4.6 0 0 1 5.8 0"/><circle cx="12" cy="19" r="1.4" fill="#000" stroke="none"/>' };
+	var LDSUB = '<path d="M7 5h20q4 0 3.1 3.6l-1.7 6.8q-0.9 3.6 -4.4 3.6h-14q-3.5 0 -4.4 -3.6l-1.7 -6.8q-0.9 -3.6 3.1 -3.6z"/>' +
+		[9, 13, 17, 21, 25].map(function (x) { return '<circle cx="' + x + '" cy="9.5" r="1.25" fill="#000" stroke="none"/>'; }).join("") +
+		[11, 15, 19, 23].map(function (x) { return '<circle cx="' + x + '" cy="14.5" r="1.25" fill="#000" stroke="none"/>'; }).join("");
+	var LBOT = { usb: 22.5, ble: 20.5, wifi: 20.4, web: 22 };
+	function logoSvg(kind, plain) {
+		var S = { on: 3.15, sw: 2.9, up: 2.25, dn: 1.85 };
+		function g(inner, x, y, sc) {
+			return '<g transform="translate(' + x + ' ' + y + ') scale(' + sc + ')" fill="none" stroke="#000" stroke-width="' + S.sw +
+			       '" stroke-linecap="round" stroke-linejoin="round">' + inner + '</g>';
+		}
+		var body;
+		if (!plain) body = g(LP[kind], 72 - 12 * S.on, 72 - 12 * S.on, S.on);
+		else {
+			var dy = 95 - 12 * S.dn, dtop = dy + 5 * S.dn, up = kind === "usb" ? S.up * 0.915 : S.up;
+			body = g(LP[kind], 72 - 12 * up, dtop - 9 - LBOT[kind] * up, up) + g(LDSUB, 72 - 17 * S.dn, dy, S.dn);
+		}
+		return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">' + body + '</svg>';
+	}
+	var sunImg = null;
+	function imgLoad(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+	var SUNHUE = 29;							/* the sun image's own hue (measured) */
+	function makeIcon(kind, plain, bg, px, hue, nologo) {		/* PNG data URL of a full adaptive icon (108 dp = px) */
+		var sunP = sunImg ? Promise.resolve(sunImg) : imgLoad("shortcut-sun.png").then(function (i) { sunImg = i; return i; });
+		return Promise.all([sunP, imgLoad("data:image/svg+xml;charset=utf-8," + encodeURIComponent(logoSvg(kind, plain)))]).then(function (r) {
+			var c = document.createElement("canvas"); c.width = c.height = px;
+			var x = c.getContext("2d"), k = px * 72 / 108 / 144, m = px / 2;
+			x.fillStyle = bg; x.fillRect(0, 0, px, px);
+			var rot = ((hue == null ? SUNHUE : hue) - SUNHUE + 360) % 360;
+			if (rot) x.filter = "hue-rotate(" + rot + "deg)";
+			x.drawImage(r[0], m - 76.5 * k, m - 76.5 * k, 153 * k, 153 * k);	/* flares fill 98 % of the circle */
+			x.filter = "none";
+			if (!nologo) x.drawImage(r[1], m - 72 * k, m - 72 * k, 144 * k, 144 * k);
+			return c.toDataURL("image/png");
+		});
+	}
+	/* the link now in use */
+	var linkBle = null;
+	function hsUi() { $("hscr").disabled = state !== "connected" && !webIsOpen; greyLabels(); }
+	function linkNow() {
+		if (webIsOpen && webLink) return { t: "web", host: webLink.host, port: webLink.port, https: !!webLink.https };
+		if (/^ble:/.test(cur) && linkBle) return { t: "ble", addr: linkBle.addr, name: linkBle.name };
+		if (/^(tcp|telnet):/.test(cur)) return { t: "tcp", host: tcpCfg.host, port: tcpCfg.port, telnet: tcpCfg.telnet };
+		return { t: "usb" };
+	}
+	function linkKind(l) { return l.t === "tcp" ? "wifi" : l.t; }		/* icon: usb | ble | wifi | web */
+	function linkLabel(l) { return l.t === "ble" ? "BLE " + (l.name || l.addr) : l.t === "tcp" ? l.host + ":" + l.port : l.t === "web" ? "Web " + l.host + ":" + l.port : "USB"; }
+	function snapNow(name, bg, hue, nologo) {		/* everything as it is now (no log) */
+		var l = linkNow();
+		return { v: 1, name: name, bg: bg, hue: hue == null ? SUNHUE : hue, nologo: !!nologo, link: l, plain: !engOn(), cfg: JSON.parse(JSON.stringify(cfg)),
+		         tcp: { host: tcpCfg.host, port: tcpCfg.port, telnet: tcpCfg.telnet, web: tcpCfg.web, https: tcpCfg.https }, mir: { rolled: mst.rolled, w: mst.w },
+		         sc: JSON.parse(JSON.stringify(sc)) };
+	}
+	function rid() { var a = new Uint8Array(8); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join(""); }
+
+	/* dialog */
+	var hsHex = "000000", hsC = 6, hsNoLogo = false, kpFor = "";	/* kpFor: which box the hex keypad is typing into */
+	function hsBg() { return "#" + hsHex.toLowerCase(); }
+	function hsHexShow() {					/* fixed "#", 6 digits, cursor overwrites; after the 6th: an empty block */
+		var el = $("hshx"), ed = kpFor === "bg"; el.textContent = "";
+		var h = document.createElement("span"); h.className = "hn"; h.textContent = "#"; el.appendChild(h);
+		for (var i = 0; i < 6; i++) {
+			var d = document.createElement("span");
+			d.className = "hn" + (ed && i === hsC ? " hc" : ""); d.textContent = hsHex.charAt(i).toUpperCase(); d.dataset.n = i;
+			el.appendChild(d);
+		}
+		if (ed && hsC === 6) { var c = document.createElement("span"); c.className = "hn hc"; el.appendChild(c); }
+		kpGrey();
+	}
+	function hsShow() {
+		Array.prototype.forEach.call(document.querySelectorAll("#hssw .swt"), function (b) { b.classList.toggle("on", b.dataset.c.toLowerCase() === hsBg()); });
+		hsHexShow();
+		makeIcon(linkKind(linkNow()), !engOn(), hsBg(), 216, +$("hshue").value, hsNoLogo).then(function (u) { $("hsprev").src = u; });
+		$("hsok").disabled = $("hsup").disabled = !$("hsn").value.trim();
+	}
+	function hsKey(k) {
+		if (k === "left") hsC = Math.max(0, hsC - 1);
+		else if (k === "right") hsC = Math.min(6, hsC + 1);
+		else if (k === "ins" || k === "del" || hsC >= 6) return;	/* fixed length; after the 6th only <- or a tap */
+		else { hsHex = hsHex.slice(0, hsC) + k.toLowerCase() + hsHex.slice(hsC + 1); hsC++; }
+		hsShow();
+	}
+	$("hscr").onclick = function () {
+		$("hsn").value = SID && snap ? snap.name : "MySer";
+		hsHex = (SID && snap ? snap.bg : "#000000").slice(1).toLowerCase(); hsC = 6;
+		$("hshue").value = SID && snap && snap.hue != null ? snap.hue : SUNHUE;
+		hsNoLogo = !!(SID && snap && snap.nologo);
+		$("hsup").classList.toggle("hide", !SID);		/* Update only in a shortcut session */
+		$("hsd").classList.add("on");
+		hsShow();
+	};
+	Array.prototype.forEach.call(document.querySelectorAll("#hssw .swt"), function (b) {
+		b.onclick = function () { hsHex = b.dataset.c.slice(1).toLowerCase(); hsC = 6; hsShow(); };
+	});
+	$("hshue").oninput = $("hsn").oninput = hsShow;
+	$("hsprev").onclick = function () { if ($("hsprev").lp) return; hsNoLogo = !hsNoLogo; hsShow(); };	/* sun only / sun + logo(s) */
+	longPress($("hsprev"), function () {			/* back to the default: orange sun, logo(s), black */
+		$("hshue").value = SUNHUE; hsNoLogo = false; hsHex = "000000"; hsC = 6; hsShow();
+	});
+	$("hsno").onclick = function () { kpClose(); $("hsd").classList.remove("on"); };
+	function hsSave(update) {
+		kpClose();
+		var name = $("hsn").value.trim().slice(0, 24), id = update ? SID : "p" + rid(), o = snapNow(name, hsBg(), +$("hshue").value, hsNoLogo);
+		if (update && SID.charAt(0) === "r") o.png = snap && snap.png;	/* a recent entry keeps its list icon */
+		if (!snapPut(id, o)) { add("[shortcut: could not be saved]\n", "sys"); return; }
+		makeIcon(linkKind(o.link), o.plain, o.bg, 432, o.hue, o.nologo).then(function (png) {
+			var ok = N.pinShortcut(id, name, png, !!update);
+			if (!ok) {
+				if (!update) try { localStorage.removeItem("wtsnap:" + id); } catch (e) {}
+				add("[shortcut: this launcher doesn't support home-screen shortcuts]\n", "sys");
+				return;
+			}
+			sessEnter(id, o);			/* you are now in this shortcut's session */
+			add("[shortcut " + (update ? "updated" : "created") + ": " + name + "]\n", "sys");
+		});
+		$("hsd").classList.remove("on");
+	}
+	$("hsok").onclick = function () { hsSave(false); };
+	$("hsup").onclick = function () { hsSave(true); };
+	function hsAlign() {					/* [Create] centred under [Save] [Load] */
+		var a = $("scsave").getBoundingClientRect(), b = $("scload").getBoundingClientRect();
+		if (a.width) $("hsw").style.width = Math.round(b.right - a.left) + "px";
+		hsUi();
+		greyLabels();
+	}
+	window.addEventListener("resize", hsAlign);
+
+	/* long-press list: the last 4 connections, each a full snapshot taken when it connected */
+	function recentAdd() {
+		var l = linkNow(), key = l.t === "ble" ? "ble:" + l.addr : l.t === "tcp" ? "tcp:" + l.host + ":" + l.port + ":" + (l.telnet ? 1 : 0) :
+		        l.t === "web" ? "web:" + l.host + ":" + l.port + ":" + (l.https ? 1 : 0) : "usb";
+		var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+		var id = "r" + h.toString(16), o = snapNow(linkLabel(l), "#000000");
+		makeIcon(linkKind(l), o.plain, "#000000", 216).then(function (png) {
+			o.png = png;
+			snapPut(id, o);
+			var ids = [id].concat(load("wtrecent2", []).filter(function (x) { return x !== id; })).slice(0, 4);
+			try { localStorage.setItem("wtrecent2", JSON.stringify(ids)); } catch (e) {}
+			N.setRecent(JSON.stringify(ids.map(function (x) { var s = snapGet(x); return s ? { id: x, label: s.name, png: s.png } : null; }).filter(Boolean)));
+		}).catch(function () {});
+	}
+	/* drop snapshots that no shortcut or recent entry uses any more */
+	function snapPrune() {
+		var keep = {}; keep[SID] = 1;
+		try { JSON.parse(N.pinnedIds()).forEach(function (x) { keep[x] = 1; }); } catch (e) { return; }
+		(function () { try { return JSON.parse(localStorage.getItem("wtrecent2")) || []; } catch (e) { return []; } })().forEach(function (x) { keep[x] = 1; });
+		try {
+			for (var i = localStorage.length - 1; i >= 0; i--) {
+				var k = localStorage.key(i);
+				if (k && k.indexOf("wtsnap:") === 0 && !keep[k.slice(7)]) localStorage.removeItem(k);
+			}
+		} catch (e) {}
+	}
+	/* opened from a shortcut: connect as saved */
+	function sessStart() {
+		if (snapMissing) {
+			N.disableShortcut(snapMissing);
+			add("[this shortcut's session no longer exists]\n", "sys");
+			return;
+		}
+		if (!SID) return;
+		var l = snap.link;
+		add("[session: " + snap.name + "]\n", "sys");
+		setMode(l.t === "web" ? "wifi" : linkKind(l));
+		if (l.t === "web") webOpenLink({ host: l.host, port: l.port, https: l.https });
+		else if (l.t === "usb") N.usbConnect();
+		else if (l.t === "ble") { pendBle = { addr: l.addr, name: l.name, uart: true }; N.bleConnect(l.addr, l.name); }
+		else N.tcpConnect(l.host, l.port, l.telnet);
+	}
+
+
+	/* ---------- the board's web page (Protocol: Web) ---------- */
+	var webLink = null;						/* {host, port, https} of the open page */
+	var webUrl = "", webAsking = "", webSet = false, webIsOpen = false;	/* webAsking: "back" | "set" */
+	function webOpts() {					/* text size, font (Mythos Engine only), floating button */
+		return JSON.stringify({ nav: !engOn(), eng: engOn(), size: engOn() ? cfg.size : 0, zoom: cfg.webz || 0, font: engOn() ? cfg.font : "", lh: engOn() ? String(cfg.lh) : "",
+			gx: cfg.webgx == null ? -1 : cfg.webgx, gy: cfg.webgy == null ? -1 : cfg.webgy });
+	}
+	function webOpenLink(l) {				/* navigation bar only with the Mythos Engine off */
+		webLink = l; webIsOpen = true;
+		webUrl = (l.https ? "https" : "http") + "://" + l.host + ":" + l.port + "/";
+		N.webOpen(webUrl, webOpts());
+		hsUi(); recentAdd();
+	}
+	WT.webZoom = function (z) { cfg.webz = z; saveCfg(); };		/* Engine off: the page's text size (per session) */
+	WT.webGear = function (x, y) { cfg.webgx = x; cfg.webgy = y; saveCfg(); };	/* per session, like all settings */
+	WT.webSettings = function () { webSet = true; setBtns(); $("set").classList.add("on"); };
+	WT.webAsk = function () {				/* Back in the browser */
+		webAsking = "back";
+		$("dscmsg").textContent = "Disconnect from " + webUrl + "?";
+		$("dsc").classList.add("on");
+	};
+	WT.webClosed = function () { webIsOpen = false; hsUi(); if (webSet) { webSet = false; $("set").classList.remove("on"); } setBtns(); };
+	WT.webFailed = function (why) { webIsOpen = false; hsUi(); cstat.textContent = "Web: " + why; setBtns(); };
+
+	/* ---------- certificates ---------- */
+	var TRI = '<svg viewBox="0 0 16 15"><path d="M8 1 15 14H1z" fill="#ffcc33" stroke="#ffcc33" stroke-width="1.5" stroke-linejoin="round"/>' +
+	          '<path d="M8 5.2v4.4" stroke="#000" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.9" r="1" fill="#000"/></svg>';
+	var BIN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ccc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+	          '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5"/></svg>';
+	function hx(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+	function certVal(c, k) { return k === "sub" ? c.cn + "|" + c.o : k === "val" ? c.from + "|" + c.to : c[k]; }
+	function certRows(t, c, o) {			/* o: the other certificate - fields that differ are marked */
+		function row(k, v, key, kc) {
+			var chg = o && key && certVal(c, key) !== certVal(o, key);
+			return '<tr' + (chg ? ' class="chg"' : '') + '><td class="k' + (kc || '') + '">' + k + '</td><td class="w">' + (chg ? TRI : '') + '</td><td>' + v + '</td></tr>';
+		}
+		var g = c.fp.match(/.{4}/g) || [], fp = [];
+		for (var i = 0; i < g.length; i += 4) fp.push(g.slice(i, i + 4).join(" "));
+		return row("Target", hx(t)) +
+			row("Subject", "CN=" + hx(c.cn) + (c.o ? "<br>O=" + hx(c.o) : ""), "sub") +
+			row("Issuer", "CN=" + hx(c.issuer), "issuer") +
+			row("Valid", c.from + " &rarr; " + c.to, "val", c.exp ? " exp" : "") +
+			row("Key", hx(c.key), "key") +
+			row("SHA-256", '<span class="fp">' + fp.join("<br>") + '</span>', "fp");
+	}
+	var ce = null;						/* the certificate on screen: {mode, t, cur, old, side} */
+	var CEMODE = {
+		"new":    { title: "Allow Self-Signed Certificate?", b: ["No", "Use Once", "Remember"], a: ["no", "once", "keep"] },
+		"chg":    { title: "Certificate Has Changed!", b: ["Reject", "Use Once", "Update"], a: ["reject", "once", "update"] },
+		"stored": { title: "Stored Certificate", b: ["Export", "Delete", "OK"] } };
+	function ceDraw() {
+		var m = CEMODE[ce.mode], old = ce.side === "old";
+		$("cett").textContent = m.title;
+		$("cett").classList.toggle("bad", ce.mode === "chg");
+		$("cett").parentNode.classList.toggle("tg", ce.mode === "chg");
+		$("ceold").className = old ? "" : "dim"; $("cenew").className = old ? "dim" : "";
+		$("cetb").innerHTML = ce.mode === "chg" ? certRows(ce.t, old ? ce.old : ce.cur, old ? ce.cur : ce.old) : certRows(ce.t, ce.cur);
+		["ceb1", "ceb2", "ceb3"].forEach(function (id, i) { $(id).textContent = m.b[i]; });
+		$("ced").classList.add("on");
+	}
+	WT.cert = function (json) {				/* the browser met a certificate it doesn't know */
+		var o = JSON.parse(json);
+		ce = { mode: o.mode, t: o.t, cur: o.cur, old: o.old, side: "new" };
+		ceDraw();
+	};
+	$("ceon").onclick = function () { ce.side = ce.side === "old" ? "new" : "old"; ceDraw(); };
+	function ceBtn(i) {
+		var m = CEMODE[ce.mode];
+		if (ce.mode === "stored") {
+			if (i === 0) N.certExport(JSON.stringify([ce.t]));
+			else if (i === 1) cmAsk("Delete " + ce.cur.cn + "@" + ce.t + "?", [ce.t], true);
+			else $("ced").classList.remove("on");
+			return;
+		}
+		$("ced").classList.remove("on");
+		N.certAnswer(m.a[i]);
+	}
+	$("ceb1").onclick = function () { ceBtn(0); };
+	$("ceb2").onclick = function () { ceBtn(1); };
+	$("ceb3").onclick = function () { ceBtn(2); };
+
+	/* Certificate Management */
+	var cmList = [], cmSel = {};
+	function cmCount() {
+		try { cmList = JSON.parse(N.certList()); } catch (e) { cmList = []; }
+		$("cmb").textContent = "Certificate Management (" + cmList.length + ")";
+		$("cmb").disabled = !cmList.length;
+		greyLabels();
+	}
+	function cmDraw() {
+		var el = $("cmls"); el.textContent = "";
+		cmList.forEach(function (c) {
+			var r = document.createElement("div"); r.className = "r";
+			r.innerHTML = '<input type="checkbox"' + (cmSel[c.t] ? " checked" : "") + '><span>' + hx(c.cn) + '<span class="at">@' + hx(c.t) + '</span></span><button class="bin">' + BIN + '</button>';
+			r.querySelector("input").onchange = function () { if (this.checked) cmSel[c.t] = 1; else delete cmSel[c.t]; cmUi(); };
+			r.querySelector(".bin").onclick = function () { cmAsk("Delete " + c.cn + "@" + c.t + "?", [c.t], false); };
+			r.querySelector("span").onclick = function () { if (!r.lp) { var b = r.querySelector("input"); b.checked = !b.checked; b.onchange(); } };
+			longPress(r, function () { ce = { mode: "stored", t: c.t, cur: c, side: "new" }; ceDraw(); });
+			el.appendChild(r);
+		});
+		cmUi();
+	}
+	function cmPicked() { return cmList.filter(function (c) { return cmSel[c.t]; }).map(function (c) { return c.t; }); }
+	function cmUi() {
+		var n = cmPicked().length;
+		$("cmexp").disabled = $("cmdel").disabled = !n;
+		$("cmall").checked = n > 0 && n === cmList.length;
+		$("cmall").indeterminate = n > 0 && n < cmList.length;
+	}
+	$("cmb").onclick = function () { cmCount(); cmSel = {}; cmDraw(); $("cmd").classList.add("on"); };
+	$("cmall").onchange = function () { cmSel = {}; if (this.checked) cmList.forEach(function (c) { cmSel[c.t] = 1; }); cmDraw(); };
+	$("cmexp").onclick = function () { var t = cmPicked(); if (t.length) N.certExport(JSON.stringify(t)); };
+	$("cmdel").onclick = function () { var t = cmPicked(); if (t.length) cmAsk("Delete " + t.length + " Certificate" + (t.length > 1 ? "s" : "") + "?", t, false); };
+	$("cmok").onclick = function () { $("cmd").classList.remove("on"); cmCount(); };
+	var cmDel = null;
+	function cmAsk(msg, targets, fromDetail) {
+		cmDel = { t: targets, d: fromDetail };
+		$("cmym").textContent = msg;
+		$("cmy").classList.add("on");
+	}
+	$("cmyno").onclick = function () { $("cmy").classList.remove("on"); cmDel = null; };
+	$("cmyyes").onclick = function () {
+		$("cmy").classList.remove("on");
+		if (!cmDel) return;
+		N.certDelete(JSON.stringify(cmDel.t));
+		cmDel.t.forEach(function (t) { delete cmSel[t]; });
+		if (cmDel.d) $("ced").classList.remove("on");
+		cmDel = null;
+		cmCount(); cmDraw();
+		if (!cmList.length) { $("cmd").classList.remove("on"); }
+	};
+
 	/* ---------- input ---------- */
 	function send() {
 		var line = inp.value;
@@ -1604,7 +2147,7 @@
 		log.appendChild(tsSpan());				/* sent lines are timestamped too */
 		add((line === "" ? "$" : "$ " + line) + "\n", "cmd");	/* empty: just the line-end */
 		toEnd();
-		N.write(line + EOL[cfg.eol]);
+		N.write(line + EOL[eolEff()]);
 		if (line === "") return;
 		if (line.charAt(0) !== " ") {		/* leading space: sent, not remembered */
 			var dup = hist.indexOf(line);		/* exact (case-sensitive) duplicate: drop the old entry */
@@ -1677,8 +2220,8 @@
 	nat.width = NW; nat.height = NH;
 	var nctx = nat.getContext("2d"), mctx = mcv.getContext("2d");
 	var mst = { rolled: false, w: 172 }, mphys = 0, mOnSent = false;	/* first use: rolled down */
-	try { var ms = JSON.parse(localStorage.getItem(MKEY)); if (ms) mst = { rolled: ms.rolled === true, w: ms.w || 172 }; } catch (e) { }
-	function mirSave() { try { localStorage.setItem(MKEY, JSON.stringify(mst)); } catch (e) { } }
+	try { var ms = JSON.parse(lsGet(MKEY)); if (ms) mst = { rolled: ms.rolled === true, w: ms.w || 172 }; } catch (e) { }
+	function mirSave() { lsSet(MKEY, JSON.stringify(mst)); }
 	function mirKind() { return cur.split(":")[0]; }		/* "usb" / "ble" of the current (last) link */
 	function mirOn() {				/* telnet mode never: the board does not double 0xFF in frames */
 		if (!engOn()) return false;
@@ -1687,7 +2230,7 @@
 	}
 	function mirSend(on) {
 		if (on && mirHold) return;
-		if (state === "connected" && on !== mOnSent) { N.write((on ? "<<SCR ON>>" : "<<SCR OFF>>") + EOL[cfg.eol]); mOnSent = on; }
+		if (state === "connected" && on !== mOnSent) { N.write((on ? "<<SCR ON>>" : "<<SCR OFF>>") + EOL[eolEff()]); mOnSent = on; }
 	}
 	function mirSync() {
 		mOnSent = false;			/* the board starts each link with the mirror off */
@@ -1778,6 +2321,8 @@
 	scAdvUi(); scDraw(); greyLabels();
 	visSync();
 	N.ready();
+	snapPrune();
+	sessStart();
 })();
 </script>
 </body>

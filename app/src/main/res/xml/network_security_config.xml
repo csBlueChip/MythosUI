@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No plain HTTP; only the system's certificate authorities (never user-installed ones).
+<!-- Only the system's certificate authorities (never user-installed ones). Self-signed board
+     certificates are handled by WebBrowser (ask / remember per address).
+     Plain HTTP is permitted at this level only because the board's web page needs it:
+       - the terminal page (AssetServer) blocks every request that isn't its own asset;
+       - the board browser (WebBrowser) blocks everything outside the Wi-Fi's subnet.
      Telnet / TCP to the board is a raw socket and is not affected. -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false">
+    <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

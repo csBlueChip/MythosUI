@@ -1,4 +1,4 @@
-MythosUI 0.9.05 - Android permissions
+MythosUI 0.9.16 - Android permissions
 =====================================
 
 Required = MythosUI can't do its job without it.
@@ -64,7 +64,8 @@ POST_NOTIFICATIONS                  Optional (KeepAlive), Runtime, Android 13+
 
 
 PRIVACY (not permissions, but related)
-    WebView autofill, Safe Browsing and usage metrics are switched off, and a network
-    security config forbids plain HTTP. MythosUI contacts nothing but your board.
+    WebView autofill, Safe Browsing and usage metrics are switched off. The terminal page
+    loads nothing from outside the app. The Web protocol's browser can only reach the
+    Wi-Fi's own subnet. MythosUI contacts nothing but your board.
     ACCESS_NETWORK_STATE is also used to pin telnet to the Wi-Fi network when the
     target address is inside the Wi-Fi's subnet.

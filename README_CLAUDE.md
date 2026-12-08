@@ -1,6 +1,6 @@
 <img src="MythosUI-icon-512.png" width="128" alt="MythosUI">
 
-# MythosUI 0.9.05 – USB / BLE serial terminal for the wavedemo board
+# MythosUI 0.9.16 – USB / BLE serial terminal for the wavedemo board
 
 The wavedemo web terminal, running in a WebView. Kotlin moves the bytes:
 - **Telnet:** plain TCP (Raw) or the telnet protocol.
@@ -120,7 +120,9 @@ adb install -r app/build/outputs/apk/release/MythosUI-<version>.apk     # or ...
   - **Lost link:** retries every 2 s. Use **⚙ → Disconnect** to stop.
 - **WiFi:** if Wi-Fi is off, **Enable** opens Android's Wi-Fi settings. Otherwise the box shows the status, SSID and gateway (IP/CIDR).
   - **SSID:** Android only reveals it with the location permission. Tap **Enable** to grant it; after two refusals it opens the app's settings instead, and if Location is off it opens the Location settings. **Change** (next to the status) opens Android's Wi-Fi panel.
-  - **IP:Port and protocol:** both are remembered. **▾** lists the last 5 devices you connected to.
+  - **Protocol, Address, Port:** all remembered. **▾** lists the last 5 addresses as `R:`/`T:`/`W:host:port`; picking one restores the protocol and HTTPS too. Address opens the number keyboard; **abc/123** in the box switches it. Picking Telnet sets port 23, Web 80; **Use HTTPS** (Web only) sets 443.
+  - **Web** opens the board's web page in an in-app browser (`WebBrowser.kt`): bound to the Wi-Fi with `bindProcessToNetwork` while open, every request checked against the Wi-Fi's subnet (names resolved on the Wi-Fi), no JS bridge, no file/content access, no autofill; cookies, cache and the pages' storage cleared on close. No address = the gateway. Uploads: Android's file picker. Downloads: Android's "Save as", fetched over the Wi-Fi with the page's cookies (`blob:` downloads aren't supported). Mythos Engine off: a bar of raised keys — ◀ (grey with no previous page), ↻, the address, ✕ (asks "Disconnect?"); Back goes back a page. The bar follows the Engine setting when you return from Settings. Engine on: no bar, and the page follows the terminal's font, size and line spacing through the board pages' UI-size contract (board pages 0.8.14+): after each load and on change the app sets `--ui-size` (terminal size × the terminal WebView's textZoom, which includes the phone's Font size; the browser's own textZoom stays 100), `--ui-font`, `--ui-lh` on `<html>` and fires `resize`; the page scales and re-flows itself. Pages without the contract (SD viewer HTML, card overrides, older firmware) keep their own look. Volume keys change the terminal size and the page follows (served to the page at `/__mythosui/font` on its own origin and added by the app). A floating ⚙ (bottom-right by default; long-press drags it; position kept in `cfg.webgx/webgy`, per session) opens Settings over the page; Settings → Disconnect closes the browser. Engine off: Font, Font Size and Line Spacing are greyed, and the volume keys change the page's text size (textZoom, 10 % steps, 50–300 %, `cfg.webz`, per session; default = the phone's Font size); pinch-zoom works in the browser only. Keep Screen On counts the open browser as connected. Send Local Time is greyed out in Web mode. Back with no page to go back to asks "Disconnect?".
+  - **Self-signed certificates:** asked about per address:port — "Allow Self-Signed Certificate?" [No] [Use Once] [Remember], or "Certificate Has Changed!" [Reject] [Use Once] [Update] with [old/new] and yellow ⚠ on changed fields. Remembered certificates (whole DER, private SharedPreferences "certs") are managed in **Settings - Advanced → Certificate Management (N)**: tick / All, Export (.pem via "Save as"), Delete, long-press for details. See HTTPS_TEST.txt.
   - **Raw** (default) is plain TCP, nothing added or removed. Use this with the wavedemo board; the LCD mirror needs it.
   - **Telnet** is the real telnet protocol. `IAC` commands are stripped, every option is refused, and 0xFF is doubled on send. The LCD mirror is always off in this mode, because the board doesn't double 0xFF in frames.
   - **Lost link:** retries every 2 s. A board that lost power is noticed on the next send.
@@ -141,7 +143,8 @@ adb install -r app/build/outputs/apk/release/MythosUI-<version>.apk     # or ...
   - **Send Local Time** (default on): sends `<<TIME n>>` (local time) on every connect. Needs firmware 0.8.4+.
   - **Keep Screen On** (default off): no screen timeout while connected.
   - Bottom buttons: [Disconnect] (asks first; grey when not connected), [Advanced], [OK].
-- **Settings - Advanced:** Received Line-end, Send Line-end, Shortcut Buttons (below), **High-Speed BLE** (default on: high-priority connection interval and 2M PHY, typically 2–4× faster, at some battery cost; applies from the next BLE connect) and [Clear Permissions].
+- **Settings - Advanced:** Received Line-end, Send Line-end (both fixed at LF and greyed while the Mythos Engine is on), Shortcut Buttons (below; greyed in Web mode), **High-Speed BLE** (default on: high-priority connection interval and 2M PHY, typically 2–4× faster, at some battery cost; applies from the next BLE connect) and [Clear Permissions].
+- **Home Shortcut** (Settings - Advanced, [Create] under Config Backup; active only while connected): a dialog "Create Homescreen Shortcut" with an icon preview (tap: sun only / sun + logo; long-press: reset to orange sun, logo, black), Name (default "MySer", max 24), Sun Hue (slider, absolute hue; the sun's own is 29°) and Background (hex keypad with a fixed "#", or 8 swatches). [Create] shows Android's "Add to home screen?" prompt and makes the current session that shortcut's session; [Update] (only in a shortcut session) saves the current state into it. The snapshot holds the link (USB: any plugged-in serial device; BLE: saved address; WiFi: host, port, Raw/Telnet; Web: host, port, HTTPS — opens the board's page, globe icon), all settings, shortcut buttons, mirror state and mode - not the log. Tapping the icon opens the app like that and connects. Changes in a shortcut session stay in memory (normal settings untouched). Long-pressing the app icon lists the 4 most recent connections, each a snapshot. Shortcuts carry only an ID (`sid` extra); snapshots live in the page's localStorage as `wtsnap:<id>` and are pruned when their shortcut is gone.
 - **Shortcut Buttons:** switch them on in Settings - Advanced and choose Shortcut Rows (1–9) and Shortcut Cols (4–9). They appear as low buttons just above the input bar, row 1 nearest it. All 81 keep their content when hidden.
   - **Tap:** sends the button; tap a running repeat to stop it. **Hold, then release:** edit. **Hold and drag:** swap with the nearest button where you let go; letting go away from the grid cancels.
   - **Editor:**
@@ -205,7 +208,7 @@ MythosUI contacts nothing but the board you connect to:
 - **WebView autofill off:** no form descriptions are sent to `content-autofill.googleapis.com`, and no suggestion pop-ups appear.
 - **Safe Browsing off:** no page lookups at Google. The app only shows its own built-in page.
 - **Usage metrics off;** form data is never saved.
-- **Network security config:** no plain HTTP, and only the system's certificate authorities, never user-installed ones. Telnet is a raw socket and isn't affected.
+- **Network security config:** only the system's certificate authorities, never user-installed ones. Plain HTTP is permitted because the board's web page needs it; the terminal page (AssetServer) still blocks every request that isn't its own asset, and the board browser (WebBrowser) blocks everything outside the Wi-Fi's subnet. Telnet is a raw socket and isn't affected.
 
 To check: a firewall such as Rethink should show MythosUI connecting only to your board.
 
@@ -237,3 +240,4 @@ Debug APK only. With the phone connected over adb, open `chrome://inspect` in Ch
 - BLE: `app/src/main/java/com/cyborgsystems/bluechip/mythosui/BleLink.kt`
 - Glue, permissions and the JS bridge: `MainActivity.kt`
 - USB auto-open filter (303A:1001): `app/src/main/res/xml/usb_filter.xml`
+- **(i) screen:** credits and the GitHub mark; tapping it calls `Native.openGithub()`, which opens the fixed `GITHUB_URL` (MainActivity) in the browser. The page cannot pass an address.

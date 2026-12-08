@@ -10,6 +10,10 @@ import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.BitmapFactory
+import android.graphics.drawable.Icon
 import android.graphics.Color
 import android.hardware.usb.UsbManager
 import android.location.LocationManager
@@ -25,6 +29,8 @@ import android.util.Base64
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.Toast
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import org.json.JSONObject
@@ -34,26 +40,34 @@ import org.json.JSONObject
  * bytes. JS -> Kotlin: window.Native.*   Kotlin -> JS: window.WT.*
  */
 class MainActivity : Activity(), Link.Listener {
-    private companion object { const val REQ_LOCATION = 2; const val REQ_NOTIFY = 3; const val REQ_SAVE = 10; const val REQ_LOAD = 11 }
+    private companion object { const val REQ_LOCATION = 2; const val REQ_NOTIFY = 3; const val REQ_SAVE = 10; const val REQ_LOAD = 11; const val REQ_PEM = 12; const val EXTRA_SID = "sid"; const val GITHUB_URL = "https://github.com/csBlueChip/MythosUI" }
     private var pickerOpen = false          // Android's file picker is up: not "leaving the app"
     private var pendingSave: String? = null
     private var keepAlive = false           // "Telnet KeepAlive" setting
     private var keepScreen = false          // "Keep Screen On" setting
     private var linkUp = false
+    private var webUp = false               // the board's web page is open
 
     /** screen stays on only while the setting is on and a link is connected */
     private fun screenSync() {
-        if (keepScreen && linkUp) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (keepScreen && (linkUp || webUp)) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
     private var keepRunning = false
 
     private lateinit var web: WebView
+    private lateinit var browser: WebBrowser       // the board's web page (Protocol: Web)
+    private var pendingPem: String? = null
     private lateinit var usb: UsbLink
     private lateinit var ble: BleLink
     private lateinit var tcp: TcpLink
     private var link: Link? = null
     private var usbOnReady = false          // launched by plugging the board in
+    private var launchSid = ""              // opened from a home-screen shortcut: its session ID
+
+    /** a shortcut carries only an ID; the snapshot stays in the page's private storage */
+    private fun validSid(s: String?) = s != null && Regex("^[a-z0-9]{1,40}$").matches(s)
+    private fun sidOf(i: Intent?): String = i?.getStringExtra(EXTRA_SID)?.takeIf { validSid(it) } ?: ""
     private var pendingBle: (() -> Unit)? = null
     private val utf8 = Utf8Stream()
     private val split = RxSplitter(
@@ -82,13 +96,28 @@ class MainActivity : Activity(), Link.Listener {
             webViewClient = AssetServer(this@MainActivity)   // blocks navigation and every other request
             addJavascriptInterface(Bridge(), "Native")
         }
-        setContentView(web)
+        val root = FrameLayout(this)
+        root.addView(web)
+        setContentView(root)
+        browser = WebBrowser(this, root, { js(it) }, { i, req ->
+            pickerOpen = true
+            try { startActivityForResult(i, req); true } catch (e: Exception) { pickerOpen = false; false }
+        }, { up -> webUp = up; screenSync() }) { web.settings.textZoom }
+
         usbOnReady = intent?.action == UsbManager.ACTION_USB_DEVICE_ATTACHED && usb.attached(intent.usbDevice())
+        launchSid = sidOf(intent)
         web.loadUrl(AssetServer.START)
     }
 
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
+        val sid = sidOf(i)
+        if (sid.isNotEmpty()) {                 // another shortcut tapped while open: start that session
+            link?.close(); link = null
+            launchSid = sid
+            web.loadUrl(AssetServer.START)
+            return
+        }
         // only a real, attached serial device (any app can send this intent)
         if (i.action == UsbManager.ACTION_USB_DEVICE_ATTACHED && usb.attached(i.usbDevice()) && link?.up != true) useUsb()
     }
@@ -136,6 +165,19 @@ class MainActivity : Activity(), Link.Listener {
     @Deprecated("Activity result API without AndroidX")
     override fun onActivityResult(code: Int, result: Int, data: Intent?) {
         super.onActivityResult(code, result, data)
+        when (code) {
+            WebBrowser.REQ_UPLOAD -> { pickerOpen = false; browser.uploaded(result, data); return }
+            WebBrowser.REQ_DL -> { pickerOpen = false; browser.downloadTo(if (result == RESULT_OK) data?.data else null); return }
+            REQ_PEM -> {
+                pickerOpen = false
+                val uri = data?.data
+                val t = pendingPem; pendingPem = null
+                if (result != RESULT_OK || uri == null || t == null) return
+                val ok = try { contentResolver.openOutputStream(uri, "wt")!!.use { it.write(t.toByteArray()) }; true } catch (e: Exception) { false }
+                Toast.makeText(this, if (ok) "Exported" else "Export failed", Toast.LENGTH_SHORT).show()
+                return
+            }
+        }
         if (code != REQ_SAVE && code != REQ_LOAD) return
         pickerOpen = false
         val uri = data?.data
@@ -159,7 +201,7 @@ class MainActivity : Activity(), Link.Listener {
     /* Back button: the page decides (closes the top screen, asks to disconnect, or exits) */
     @Deprecated("predictive back is not enabled; onBackPressed still works")
     @Suppress("DEPRECATION")
-    override fun onBackPressed() { js("WT.back()") }
+    override fun onBackPressed() { if (!browser.back()) js("WT.back()") }
 
     /** WebView never stores what is typed into its forms (deprecated, but still honoured on older Android) */
     @Suppress("DEPRECATION")
@@ -167,6 +209,10 @@ class MainActivity : Activity(), Link.Listener {
 
     /* volume keys: font size while the terminal is showing, volume otherwise */
     override fun onKeyDown(code: Int, e: KeyEvent): Boolean {
+        if (browser.visible && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            browser.zoomStep(if (code == KeyEvent.KEYCODE_VOLUME_UP) 10 else -10)    // the web page's text size
+            return true
+        }
         if (termVisible && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) {
             js("WT.vol(${if (code == KeyEvent.KEYCODE_VOLUME_UP) 1 else -1})")
             return true
@@ -174,10 +220,11 @@ class MainActivity : Activity(), Link.Listener {
         return super.onKeyDown(code, e)
     }
     override fun onKeyUp(code: Int, e: KeyEvent): Boolean =
-        if (termVisible && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) true
+        if ((termVisible || browser.visible) && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) true
         else super.onKeyUp(code, e)
 
     override fun onDestroy() {
+        browser.close(false)
         if (keepRunning) stopService(Intent(this, KeepService::class.java))
         usb.release(); ble.release(); tcp.release()
         web.destroy()
@@ -288,12 +335,60 @@ class MainActivity : Activity(), Link.Listener {
         try { startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) } catch (_: Exception) {}
     }
 
+    /* ---------- home-screen shortcuts ---------- */
+    private val shortcuts get() = getSystemService(ShortcutManager::class.java)
+
+    private fun shortcutInfo(id: String, label: String, png: String, rank: Int = 0): ShortcutInfo? {
+        val raw = png.substringAfter("base64,", "")
+        val bmp = try { Base64.decode(raw, Base64.DEFAULT).let { BitmapFactory.decodeByteArray(it, 0, it.size) } } catch (e: IllegalArgumentException) { null }
+            ?: return null
+        val name = label.take(24).ifBlank { "MythosUI" }
+        return ShortcutInfo.Builder(this, id)
+            .setShortLabel(name)
+            .setLongLabel(name)
+            .setIcon(Icon.createWithAdaptiveBitmap(bmp))
+            .setRank(rank)
+            .setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra(EXTRA_SID, id))
+            .build()
+    }
+
     /* ---------- JS -> Kotlin (called on a WebView thread) ---------- */
     inner class Bridge {
         @JavascriptInterface fun ready() = runOnUiThread {
             if (usbOnReady) { usbOnReady = false; useUsb() }
         }
         @JavascriptInterface fun usbConnect() = runOnUiThread { useUsb() }
+        @JavascriptInterface fun launchSid(): String = launchSid
+        /** new: Android's "Add to home screen?" prompt; update: change an existing one */
+        @JavascriptInterface fun pinShortcut(id: String, label: String, png: String, update: Boolean): Boolean {
+            if (!validSid(id)) return false
+            val sm = shortcuts ?: return false
+            val info = shortcutInfo(id, label, png) ?: return false
+            return try {
+                if (update) { sm.updateShortcuts(listOf(info)); true }
+                else sm.isRequestPinShortcutSupported && sm.requestPinShortcut(info, null)
+            } catch (e: Exception) { Dbg.i { "shortcut: $e" }; false }
+        }
+        /** long-press list: [{id, label, png}], newest first */
+        @JavascriptInterface fun setRecent(json: String) {
+            val sm = shortcuts ?: return
+            try {
+                val a = org.json.JSONArray(json)
+                val max = minOf(4, sm.maxShortcutCountPerActivity)
+                val list = (0 until minOf(a.length(), max)).mapNotNull { n ->
+                    val o = a.getJSONObject(n)
+                    val id = o.getString("id")
+                    if (!validSid(id)) null
+                    else shortcutInfo(id, o.getString("label"), o.getString("png"), n)
+                }
+                sm.dynamicShortcuts = list
+            } catch (e: Exception) { Dbg.i { "recent: $e" } }
+        }
+        @JavascriptInterface fun pinnedIds(): String =
+            org.json.JSONArray((shortcuts?.pinnedShortcuts ?: emptyList()).map { it.id }).toString()
+        @JavascriptInterface fun disableShortcut(id: String) {
+            try { shortcuts?.disableShortcuts(listOf(id), "This session no longer exists") } catch (e: Exception) { Dbg.i { "disable: $e" } }
+        }
         @JavascriptInterface fun bleScan(on: Boolean) = runOnUiThread {
             if (on) withBle { ble.scan(true) } else ble.scan(false)
         }
@@ -415,6 +510,51 @@ class MainActivity : Activity(), Link.Listener {
 
         /** Back on the Connect screen: leave the app */
         @JavascriptInterface fun exitApp() = runOnUiThread { finish() }
+        /** (i) screen: the project page in the browser. Fixed address: the page can't choose it. */
+        @JavascriptInterface fun openGithub() = runOnUiThread {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL)).addCategory(Intent.CATEGORY_BROWSABLE)) }
+            catch (e: Exception) { Dbg.i { "github: $e" } }
+        }
+
+        /* ---------- the board's web page, and remembered certificates ---------- */
+        /** opts: {nav, zoom, font, gx, gy} */
+        @JavascriptInterface fun webOpen(url: String, opts: String) = runOnUiThread {
+            if (link?.up == true) link?.close()
+            val why = browser.open(url, opts)
+            if (why.isNotEmpty()) js("WT.webFailed(${q(why)})")
+        }
+        @JavascriptInterface fun webClose() = runOnUiThread { browser.close(true) }
+        @JavascriptInterface fun webShow(opts: String) = runOnUiThread { browser.show(opts) }
+        @JavascriptInterface fun certAnswer(choice: String) = runOnUiThread { browser.answer(choice) }
+        /** [{t, info...}] */
+        @JavascriptInterface fun certList(): String {
+            val a = org.json.JSONArray()
+            browser.store.all.keys.sorted().forEach { t ->
+                try { a.put(WebBrowser.info(Base64.decode(browser.store.getString(t, ""), 0)).put("t", t)) } catch (e: Exception) { Dbg.i { "cert $t: $e" } }
+            }
+            return a.toString()
+        }
+        @JavascriptInterface fun certDelete(json: String) {
+            val a = org.json.JSONArray(json)
+            browser.store.edit().apply { for (i in 0 until a.length()) remove(a.getString(i)) }.apply()
+        }
+        /** one .pem file with the chosen certificates, via Android's "Save as" */
+        @JavascriptInterface fun certExport(json: String) = runOnUiThread {
+            val a = org.json.JSONArray(json)
+            val sb = StringBuilder()
+            for (i in 0 until a.length()) {
+                val t = a.getString(i)
+                val b = browser.store.getString(t, null) ?: continue
+                sb.append("# ").append(t).append('\n').append(WebBrowser.pem(Base64.decode(b, 0)))
+            }
+            if (sb.isEmpty()) return@runOnUiThread
+            pendingPem = sb.toString()
+            pickerOpen = true
+            val name = if (a.length() == 1) "MythosUI-" + a.getString(0).replace(Regex("[^A-Za-z0-9.-]"), "_") + ".pem" else "MythosUI-certs.pem"
+            val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/x-pem-file").putExtra(Intent.EXTRA_TITLE, name)
+            try { startActivityForResult(i, REQ_PEM) } catch (e: Exception) { pickerOpen = false; pendingPem = null }
+        }
 
         /** Save: Android's "Save as" screen; the page's JSON is written to the chosen file */
         @JavascriptInterface fun saveCfg(text: String, name: String) = runOnUiThread {

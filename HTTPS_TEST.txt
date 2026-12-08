@@ -1,0 +1,50 @@
+MythosUI - testing HTTPS (self-signed certificates) without HTTPS on the board
+================================================================================
+
+You need: a PC on the same Wi-Fi as the phone, with openssl. Port 8443 avoids needing root.
+The browser only reaches the Wi-Fi's own subnet, so the PC must be on it.
+
+1. MAKE A CERTIFICATE AND SERVE IT  (on the PC)
+
+   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+     -keyout k.pem -out c.pem -days 365 -subj "/CN=wavedemo/O=Mythos"
+   openssl s_server -accept 8443 -cert c.pem -key k.pem -www
+
+   Find the PC's IP:  ip -4 addr   (Linux)   /   ipconfig   (Windows)
+
+2. FIRST CONNECTION
+   - MythosUI > Connect > WiFi > Protocol: Web, Address: <PC IP>, tick Use HTTPS, Port: 8443.
+   - Connect: "Allow Self-Signed Certificate?" appears.
+     Check: Target, Subject CN=wavedemo / O=Mythos, Issuer CN=(self signed), Valid, Key EC P-256.
+     Compare SHA-256 with:  openssl x509 -in c.pem -noout -fingerprint -sha256
+   - [No]: the browser closes.  Connect again, [Use Once]: the openssl status page shows.
+   - Close (X or Back > Disconnect), connect again: asked again (Use Once is not kept).
+   - [Remember]: the page shows.
+
+3. REMEMBERED
+   - Close and connect again: no prompt.
+   - Settings > Advanced: "Certificate Management (1)".
+
+4. CHANGED CERTIFICATE
+   - Stop s_server (Ctrl-C), run both commands in step 1 again (new key), connect.
+   - "Certificate Has Changed!" in red. Valid and SHA-256 have the yellow (!) marks.
+   - [old/new] switches between the two; the marked rows stay the same.
+   - [Reject]: closes.  [Use Once]: shows, and asks again next time.  [Update]: no prompt next time.
+
+5. EXPIRED CERTIFICATE  (OpenSSL 3.4 or later)
+   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+     -keyout k.pem -out c.pem -subj "/CN=wavedemo/O=Mythos" \
+     -not_before 20200101000000Z -not_after 20210101000000Z
+   (older OpenSSL: use  faketime '2020-01-01' openssl req ... -days 1 )
+   - Restart s_server, connect: the "Valid" label is red.
+
+6. CERTIFICATE MANAGEMENT  (Settings > Advanced)
+   - With none stored the button is grey; otherwise it shows (N).
+   - Tick rows / All: [Export] and [Delete] go active; All shows a dash when only some are ticked.
+   - [Export]: save the .pem, then check it:  openssl x509 -in <file>.pem -noout -text
+   - Long-press a row: "Stored Certificate" - [Export] [Delete] [OK].
+   - Row bin: "Delete <CN@Target>?"  Bottom [Delete]: "Delete N Certificates?"
+   - Delete the last one: the screen closes and the button goes grey.
+
+7. CLEAN UP
+   Ctrl-C the server; delete k.pem and c.pem.

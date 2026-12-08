@@ -1,6 +1,95 @@
 MythosUI - changelog (newest first)
 ===================================
 
+0.9.16
+- Web with the Engine off: the volume keys change the page's text size (10 % steps,
+  50-300 %, both ways, remembered per session) instead of zooming, which couldn't go
+  below 100 %. Pinch-zoom is unchanged.
+
+0.9.15
+- Web with the Engine on: the page now matches the terminal's real size, including the
+  phone's Font size setting (it came out too small when that was above default).
+  Engine off: the browser follows the phone's Font size like any web view.
+
+0.9.14
+- Web with the Engine on: uses the board pages' UI-size contract (board pages 0.8.14+):
+  the app sets --ui-size, --ui-font and --ui-lh and the page scales and re-flows itself.
+  Fixes tiny text and menus overflowing at larger sizes. The text-only scaling and the
+  forced font / line-spacing rules are gone; pages without the contract keep their own look.
+
+0.9.13
+- Web with the Engine on: the page's text follows the terminal's font size; volume keys
+  change the terminal size and the page follows. The separate web size is gone.
+- Web with the Engine off: Font, Font Size and Line Spacing are greyed (the page uses its
+  own styles); volume keys zoom the page like pinch-zoom.
+- WiFi recent list: entries keep their protocol and HTTPS, shown as R:/T:/W:host:port;
+  picking one restores them.
+
+0.9.12
+- Web bar (Engine off): raised 34x28 keys; < and reload tight to the left, < greyed with no
+  previous page; X asks "Disconnect?". Switching the Engine in Settings adds/removes the bar.
+- Floating Settings button starts bottom-right, above where the Send button sits.
+- Web with the Engine on: the terminal's line spacing as well as its font.
+- Mythos Engine on: Received and Send Line-end are fixed at LF (greyed); your choice
+  returns with the Engine off.
+- Web mode: Shortcut Buttons settings are greyed.
+- Home shortcuts and the long-press list now include web pages ("Web host:port"),
+  with a globe icon (above the D-sub with the Engine off).
+
+0.9.11
+- Web: volume keys change the page's text size (10 % steps, 50-300 %, remembered);
+  pinch-zoom in the browser only.
+- Web: floating Settings button (top-left; long-press to drag, position remembered per
+  session). Settings opens over the page; closing it returns to the page.
+- Web with the Mythos Engine on: the page uses the terminal's font.
+- Send Local Time is greyed out while the WiFi protocol is Web.
+- Keep Screen On now also works while the board's web page is open.
+
+0.9.10
+- WiFi tab: Protocol [Raw | Telnet | Web] is now above Address (was IP); Port has
+  [ ] Use HTTPS. Telnet sets port 23, Web 80, HTTPS 443.
+- Web: the board's web page in an in-app browser, kept on the board's Wi-Fi (works while
+  Android says "no internet"), local subnet only, no access to the app. Uploads and
+  downloads (Android's file picker / "Save as"). Navigation bar with the Mythos Engine off;
+  Back asks "Disconnect?". Cookies, cache and page storage are cleared on close.
+- Self-signed HTTPS: "Allow Self-Signed Certificate?" [No] [Use Once] [Remember];
+  "Certificate Has Changed!" [Reject] [Use Once] [Update] with [old/new] and marked changes.
+- Settings - Advanced: Certificate Management (N): list, select, export (.pem), delete,
+  long-press for details.
+- Network security config now permits plain HTTP (needed by the board's web page); the
+  terminal page still blocks every outside request and the browser blocks everything
+  outside the Wi-Fi's subnet.
+- About screen: the GitHub mark spans exactly from the top of one "S" to the bottom of the next.
+- HTTPS_TEST.txt: how to test certificates with a PC.
+
+0.9.09
+- About screen: back to monospace, like every other screen.
+
+0.9.08
+- (i) screen: "MythosUI (version)" heading, aligned credits in a proportional font, and the
+  GitHub mark - tap it to open github.com/csBlueChip/MythosUI in the browser (the address
+  is fixed in the app).
+- Home Shortcut dialog: long-press the icon to reset it (orange sun, logo on, black);
+  the Background hex box fits all digits plus the cursor.
+
+0.9.07
+- Home Shortcut dialog: title "Create Homescreen Shortcut"; Sun Hue slider (colour strip,
+  starts at the sun's orange); Background entered with the hex keypad (fixed "#", 6 digits,
+  ins/del greyed; after the 6th digit only <- or a tap); tap the icon for sun only / with logo.
+- Grey swatch is now #808080. [Create] is in-row size; dialog labels match Settings.
+- Connect, WiFi: IP opens the number keyboard; "abc"/"123" in the box switches it.
+  Port has its own row.
+
+0.9.06
+- Home Shortcut (Settings - Advanced, while connected): saves the whole session - link,
+  settings, shortcut buttons, mirror state, mode (no log) - as a home-screen icon: the sun
+  with the protocol logo (D-sub below it when the Mythos Engine is off), on a chosen
+  background colour. Tapping it opens MythosUI exactly like that and connects.
+- A shortcut session's changes are temporary; [Update] saves them into the shortcut.
+  Normal launches keep using the normal settings.
+- Long-press the app icon: the 4 most recent connections, each a full snapshot.
+- Shortcuts hold only an ID; snapshots of removed shortcuts are deleted automatically.
+
 0.9.05
 - Telnet: when the target IP is in the Wi-Fi's subnet, the connection is pinned to Wi-Fi,
   so the board is reachable while Android says "no internet" and uses mobile data for
